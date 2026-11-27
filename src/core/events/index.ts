@@ -9,35 +9,36 @@ import onTouchMove from './onTouchMove';
 import onTouchStart from './onTouchStart';
 
 const events = (swiper: Swiper, method: 'on' | 'off'): void => {
-  const { params, el, wrapperEl, device } = swiper;
+  const { params, el, wrapperEl, device, eventsDocument } = swiper;
   const capture = !!params.nested;
   const domMethod: 'addEventListener' | 'removeEventListener' =
     method === 'on' ? 'addEventListener' : 'removeEventListener';
   const swiperMethod = method;
-  if (!el || typeof el === 'string') return;
+  // No document: the slider was mounted but not initialized, so it has no listeners.
+  if (!el || typeof el === 'string' || !eventsDocument) return;
 
   // Touch Events
-  document[domMethod]('touchstart', swiper.onDocumentTouchStart as EventListener, {
+  eventsDocument[domMethod]('touchstart', swiper.onDocumentTouchStart as EventListener, {
     passive: false,
     capture,
   });
   el[domMethod]('touchstart', swiper.onTouchStart as EventListener, { passive: false });
   el[domMethod]('pointerdown', swiper.onTouchStart as EventListener, { passive: false });
-  document[domMethod]('touchmove', swiper.onTouchMove as EventListener, {
+  eventsDocument[domMethod]('touchmove', swiper.onTouchMove as EventListener, {
     passive: false,
     capture,
   });
-  document[domMethod]('pointermove', swiper.onTouchMove as EventListener, {
+  eventsDocument[domMethod]('pointermove', swiper.onTouchMove as EventListener, {
     passive: false,
     capture,
   });
-  document[domMethod]('touchend', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('pointerup', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('pointercancel', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('touchcancel', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('pointerout', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('pointerleave', swiper.onTouchEnd as EventListener, { passive: true });
-  document[domMethod]('contextmenu', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('touchend', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('pointerup', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('pointercancel', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('touchcancel', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('pointerout', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('pointerleave', swiper.onTouchEnd as EventListener, { passive: true });
+  eventsDocument[domMethod]('contextmenu', swiper.onTouchEnd as EventListener, { passive: true });
 
   // Prevent Links Clicks
   if (params.preventClicks || params.preventClicksPropagation) {
@@ -71,6 +72,9 @@ const events = (swiper: Swiper, method: 'on' | 'off'): void => {
 function attachEvents(this: Swiper): void {
   const swiper = this;
   const { params } = swiper;
+
+  // Keep the document for detachEvents: the element can be in another one by then.
+  swiper.eventsDocument = swiper.el.ownerDocument;
 
   swiper.onTouchStart = onTouchStart.bind(swiper);
   swiper.onTouchMove = onTouchMove.bind(swiper);

@@ -156,6 +156,11 @@ export interface Swiper {
   documentTouchHandlerProceeded?: boolean;
 
   /**
+   * !INTERNAL
+   */
+  eventsDocument: Document;
+
+  /**
    * `true` if Swiper is enabled, `false` otherwise
    */
   enabled: boolean;
