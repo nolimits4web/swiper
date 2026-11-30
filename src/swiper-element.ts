@@ -88,21 +88,34 @@ class SwiperContainer extends ClassToExtend {
     );
     this.slideSlots = slideSlotChildren.length ? Math.max(...slideSlotChildren) + 1 : 0;
     if (!this.rendered) return;
+    const slidesChanged = this.slideSlots !== currentSideSlots;
+    const swiper = this.swiper!;
+    const realIndex = swiper.realIndex;
+    if (slidesChanged && swiper.params.loop) swiper.loopDestroy();
     if (this.slideSlots > currentSideSlots) {
       for (let i = currentSideSlots; i < this.slideSlots; i += 1) {
         const slideEl = document.createElement('swiper-slide') as PartAware;
-        slideEl.setAttribute('part', `slide slide-${i + 1}`);
+        slideEl.setAttribute('part', `slide slide-${i}`);
         const slotEl = document.createElement('slot');
-        slotEl.setAttribute('name', `slide-${i + 1}`);
+        slotEl.setAttribute('name', `slide-${i}`);
         slideEl.appendChild(slotEl);
         this.shadowRoot!.querySelector('.swiper-wrapper')!.appendChild(slideEl);
       }
     } else if (this.slideSlots < currentSideSlots) {
       const slides = this.swiper!.slides;
       for (let i = slides.length - 1; i >= 0; i -= 1) {
-        if (i > this.slideSlots) {
+        if (i >= this.slideSlots) {
           slides[i]!.remove();
         }
+      }
+    }
+    if (slidesChanged) {
+      swiper.recalcSlides();
+      if (swiper.params.loop) {
+        swiper.updateSlides();
+        swiper.loopCreate(realIndex, true);
+      } else {
+        swiper.update();
       }
     }
   }
