@@ -133,6 +133,36 @@ await check('boolean navigation/pagination/scrollbar render their controls', asy
   return container;
 });
 
+await check('a slide moved by loop during its first connection renders its slot', () => {
+  const container = mountContainer({ attrs: { init: 'false' }, slideCount: 0 });
+  const slide = doc.createElement('swiper-slide');
+  slide.textContent = 'Last slide';
+  // loopFix can prepend a slide while the parent is connecting, before the
+  // slide has had its own connectedCallback.
+  slide.swiperLoopMoveDOM = true;
+  container.prepend(slide);
+  slide.swiperLoopMoveDOM = false;
+  const slot = slide.shadowRoot.querySelector('slot');
+  assert.ok(slot, 'the first loop move must project the slide content');
+
+  slide.remove();
+  slide.setAttribute('lazy', 'true');
+  container.append(slide);
+  slide.remove();
+  container.append(slide);
+  assert.equal(slide.shadowRoot.querySelector('slot'), slot);
+  assert.equal(slide.shadowRoot.querySelectorAll('slot').length, 1);
+  assert.equal(slide.shadowRoot.querySelectorAll('.swiper-lazy-preloader').length, 1);
+
+  // A later loop move must not recreate the spinner for an image already loaded.
+  slide.shadowRoot.querySelector('.swiper-lazy-preloader').remove();
+  slide.swiperLoopMoveDOM = true;
+  container.prepend(slide);
+  slide.swiperLoopMoveDOM = false;
+  assert.equal(slide.shadowRoot.querySelector('.swiper-lazy-preloader'), null);
+  return container;
+});
+
 // Negative guard: when the user supplies explicit nav elements, the default buttons must NOT
 // be rendered — i.e. the boolean fix above must not over-render for the object form.
 await check('explicit navigation nextEl/prevEl does not render default buttons', async () => {
