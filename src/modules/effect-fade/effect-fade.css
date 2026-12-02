@@ -1,4 +1,8 @@
 .swiper-fade {
+  &.swiper-vertical .swiper-slide[data-swiper-slide-index] {
+    overflow-anchor: none;
+  }
+
   &.swiper-free-mode {
     .swiper-slide {
       transition-timing-function: ease-out;
