@@ -4,6 +4,7 @@ export default function onResize(this: Swiper): void {
   const swiper = this;
 
   const { params, el } = swiper;
+  const wasAtBeginning = swiper.isBeginning;
 
   if (el && el.offsetWidth === 0) return;
 
@@ -39,6 +40,14 @@ export default function onResize(this: Swiper): void {
   swiper.updateSlidesClasses();
   const isVirtualLoop = isVirtual && params.loop;
   if (
+    params.slidesPerView === 'auto' &&
+    params.centeredSlides &&
+    params.centeredSlidesBounds &&
+    !params.loop &&
+    wasAtBeginning
+  ) {
+    swiper.slideTo(0, 0, false, true);
+  } else if (
     (params.slidesPerView === 'auto' || (params.slidesPerView as number) > 1) &&
     swiper.isEnd &&
     !swiper.isBeginning &&
