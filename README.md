@@ -204,11 +204,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://ssmarket.net/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/ss-market.png" alt="SS Market: Social Media Services Market" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://parimatch.in/en/football/live" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/parimatch.png" alt="Online sports betting and casino at Parimatch India" width="160">
       </a>
@@ -216,6 +211,16 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://casinoshunter.com/online-casinos/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/casinos-hunter.png" alt="Best Online Casinos in Canada" width="160">
+      </a>
+    </td>
+    <td align="center" valign="middle">
+      <a href="https://topfollowtags.com" target="_blank">
+        <img src="https://cdn.sponsors.nolimits4web.com/V0WC93ATtvfs9I8Pnw26/KDeqeIbP71aUvGyJBF95/7dc80bb12f91aacd.png" alt="Topfollow" width="160">
+      </a>
+    </td>
+    <td align="center" valign="middle">
+      <a href="https://mga-casino-utan-svensk-licens.se/" target="_blank">
+        <img src="https://cdn.sponsors.nolimits4web.com/qkd79ZtWJ6t9b6fVh9ZZ/wUL8GUgTEJ8AWCcWF2NG/a3f83fff2206abba.png" alt="MGA Casinos " width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -238,16 +243,11 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/buy-tiktok-followers-0.png" alt="Buy TikTok Followers" width="160">
       </a>
     </td>
-    <td align="center" valign="middle">
-      <a href="https://salinasvalleytribune.com/buy-tiktok-likes/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/buy-tiktok-likes-quick.png" alt="Buy TikTok Likes" width="160">
-      </a>
-    </td>
   </tr>
   <tr>
     <td align="center" valign="middle">
-      <a href="https://www.reddit.com/r/BinanceTrading/comments/1xea205/best_crypto_casinos_need_recommendations/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/crypto-casinos.png" alt="Crypto Casinos" width="160">
+      <a href="https://salinasvalleytribune.com/buy-tiktok-likes/" target="_blank">
+        <img src="https://swiperjs.com/images/sponsors/buy-tiktok-likes-quick.png" alt="Buy TikTok Likes" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -262,7 +262,7 @@ All changes should be committed to `src/` files only. Before you open an issue p
     </td>
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/tiktokRise/comments/1wcgwin/whatre_the_best_sites_to_buy_tiktok_followers_and" target="_blank">
-        <img src="https://cdn.sponsors.nolimits4web.com/MM0LnXAjGGa8gRDJE1iz/MvYsThQbmLI1rz0NExDW/19e47c5d94ab3d5d.jpg" alt="Purchase TikTok Followers and Likes" width="160">
+        <img src="https://cdn.sponsors.nolimits4web.com/MM0LnXAjGGa8gRDJE1iz/MvYsThQbmLI1rz0NExDW/82fa47b3cc04cece.png" alt="Buy TikTok Followers Reddit" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -318,11 +318,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://viewtikstories.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/incognito-223fa987.png" alt="TikTok Story Viewer & Downloader" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://beleadkey.com/google-ads-agency" target="_blank">
         <img src="https://cdn.sponsors.nolimits4web.com/xPm1OdAe75gIeNwHVorb/wNpFC1lKrtrjuPkJB6BE/5d0b24ec2dd014e3.jpg" alt="BeLeadKey - Google Ads Agency" width="160">
       </a>
@@ -358,25 +353,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://muddyriversports.com/sponsored-content/buy-real-youtube-subscribers/20260918080225/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Buy Youtube subscribers" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://hypesy.io/buy-tiktok-likes" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/buy-tiktok-likes-hypesy.png" alt="Buy TikTok Likes" width="160">
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="middle">
-      <a href="https://nl.trustpilot.com/review/lolajack-casino-nl.com" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="lolajack" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://muddyriversports.com/sponsored-content/buy-tiktok-followers-likes-views/20260911075015/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Buy TikTok Followers, Likes, Views" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -389,6 +367,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://cdn.sponsors.nolimits4web.com/VhCn3VrShihRlCrc87Ny/dNwJ5pM4QhRKeUMdLk4f/a9cc288ce31c5ebf.jpg" alt="CouponLab" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://watchthis.dev" target="_blank">
         <img src="https://cdn.sponsors.nolimits4web.com/AOtukRJjnjUWelCb4n3I/MY36wXRWZZFOddbUwUxV/e4ed15d4343efb5b.png" alt="JavaScript SEO WatchThis" width="160">
@@ -417,23 +397,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/MrMarketing/comments/1sxe34y/where_can_i_buy_tiktok_likes_and_views_any/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/" alt="buy TikTok likes" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://humanizeaitext.io/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/humanizeaitext.png" alt="Free AI humanizer" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://zafame.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/zafame.png" alt="Zafame - Buy TikTok Likes, Followers & Views" width="160">
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="middle">
-      <a href="https://viewsnapstories.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Snapchat Story Viewer" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -466,11 +429,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/" alt="Casino Online Non Aams" width="160">
       </a>
     </td>
-    <td align="center" valign="middle">
-      <a href="https://www.liceodiazce.it/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="siti non aams" width="160">
-      </a>
-    </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://viet.fun88.com/" target="_blank">
         <img src="https://cdn.sponsors.nolimits4web.com/sm02J44cATxUuyBCMATS/QLWPUy4BnhSJzMwwU1Cd/aaf341e68d3ab882.svg" alt="fun88" width="160">
@@ -491,8 +451,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/" alt="Buy TikTok Followers" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/ArtOfPresence/comments/1twj42q/where_can_i_buy_instagram_likes_and_views_right/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/" alt="Buy Instagram Likes and Views" width="160">
@@ -504,23 +462,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://aijourn.com/buy-real-youtube-subscribers/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Buy Real Youtube Subscriber" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://pressbanner.com/best-sites-to-buy-real-tiktok-likes/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Purchasing Real TikTok Likes" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://www.grykasynoonline.pl/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/gry365.png" alt="Gry365" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://www.kaliteraonlinecasino.eu.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/ta-kalytera-online-kazino.png" alt="τα καλύτερα online καζίνο" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -529,35 +472,13 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://nomia.pt/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/casinos-online-portugal.png" alt="casinos online portugal" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://cluc.cat/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/casinos-sin-licencia-21e8e699.webp" alt="casinos sin licencia" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://slotsjudge-pl.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/slotsjudge-plcom.png" alt="Slotsjudge polskie kasyna" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://www.instant-famous.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="Instant Famous - The Best Place for Instant Likes and Followers" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://ezbux.com" target="_blank">
         <img src="https://cdn.sponsors.nolimits4web.com/9s8BIFkPLTguPvm4K923/TmC5qoiAZ50BZG2aDH68/86e95f121b285462.png" alt="EzBux - Earn Free Robux" width="160">
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="middle">
-      <a href="https://www.jazzonline.gr/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/" alt="τα καλυτερα καζινο online" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -570,6 +491,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://cdn.sponsors.nolimits4web.com/JlGRn0kkP4bf4P4uSXa0/sCw7K2pXmDqVbN3rL8hY/e0acafa1c64329c7.png" alt="2048" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://love.you" target="_blank">
         <img src="https://cdn.sponsors.nolimits4web.com/JlGRn0kkP4bf4P4uSXa0/sCw7K2pXmDqVbN3rL8hY/9354ae9928f500e4.png" alt="Love You" width="160">
@@ -615,8 +538,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://cdn.sponsors.nolimits4web.com/dgUMOkweiVZbeAAzXsbS/gOtYnZZ8wipHUmfaksk1/785b7f1918920a00.png" alt="Live Swap" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/TikTokLounge/comments/1rv7lfz/whats_the_best_site_to_buy_tiktok_followers_that/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/" alt="buy followers on tiktok" width="160">
@@ -632,11 +553,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/legalnekasynoonline.png" alt="Legalne Kasyna Online w Polsce" width="160">
       </a>
     </td>
-    <td align="center" valign="middle">
-      <a href="https://www.casino.escritoscientificos.es/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/casinos-online-fuera-de-espana.png" alt="casinos online fuera de España" width="160">
-      </a>
-    </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://french-casinos.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/french-casinos.png" alt="French Casinos" width="160">
@@ -677,8 +595,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/eastvillafc.png" alt="East Villa FC" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://casinosansverification.aroots.org/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/casinos-sans-verification.png" alt="Casinos sans vérification" width="160">
@@ -699,6 +615,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/fun88-thailand.png" alt="Fun88 Thailand" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/influencermarketing/comments/1r8b8i6/where_do_people_buy_instagram_followers_that/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/" alt="Buy Instagram Followers" width="160">
@@ -739,8 +657,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/decontrabas.png" alt="DeContrabas" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://de.trustpilot.com/review/onlinecasinoohneoasis.me" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/onlinecasinoohneoasisme.png" alt="Online casino ohne OASIS" width="160">
@@ -761,11 +677,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/idealecasinoscom.png" alt="iDealeCasinos" width="160">
       </a>
     </td>
-    <td align="center" valign="middle">
-      <a href="https://au.crazyvegas.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/aucrazyvegas1.png" alt="AUCrazyVegas" width="160">
-      </a>
-    </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://www.reddit.com/r/growmybusiness/comments/1so2fld/what_is_the_best_site_to_buy_instagram_followers/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/" alt="Buy instagram Followers" width="160">
@@ -801,8 +714,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/gmkoutsi.png" alt="gmkoutsi.com" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://releaf.com/de/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/releaf-medizinischer-cannabis-shop.png" alt="Releaf - Medizinischer Cannabis Shop" width="160">
@@ -811,11 +722,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://www.eurocommpr.at/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/eurocommpr.png" alt="EuroCommpr" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://casinononaamsit.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/casinononaamsit-com.png" alt="Migliori Casino non AAMS in Italia 2025" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -833,6 +739,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/kasinoranking.png" alt="Luotettavat nettikasinot 2025" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://newcasinos.vip/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/newcasinosvip.png" alt="Best New Online Casinos in 2025" width="160">
@@ -863,8 +771,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/kasinonetti-com.png" alt="Parhaat kasinot - Valitse turvallinen nettikasino" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://casinotreasure.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/casinotreasure.jpeg" alt="Trusted Source for Online Casino Info , Games, Guides , Reviews" width="160">
@@ -891,20 +797,12 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://www.palace-luzern.ch/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/auslandische-online-casinos-schweiz.png" alt="Online Casino Ausland: Beste ausländische Online Casinos" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://kasynoplonline.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/bonus-bez-depozytu.png" alt="Kasyno online w Polsce" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://casinosinternacionalesonline.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/casinosinternacionalesonline.png" alt="Mejores Casinos Internacionales Online de España 2025" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://www.casinokennis.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/casinokennis.png" alt="CasinoKennis" width="160">
@@ -925,13 +823,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/casino-online-italia.png" alt="casinò online Italia" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="middle">
-      <a href="https://dashtickets.nz/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/dashtickets-new-zealand-gambling-magazine.png" alt="DashTickets New Zealand gambling magazine" width="160">
-      </a>
-    </td>
     <td align="center" valign="middle">
       <a href="https://www.top-casino.nl/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/top-casino.png" alt="Top online casino's van Nederland" width="160">
@@ -940,11 +831,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://robocat.casino/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/robocat-casino.png" alt="RoboCat Casino" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://zamsino.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/zamamamma.png" alt="Zamsino.com 🎖️ Global Online Gambling Guide" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -977,6 +863,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/zondercruksnet.png" alt="ZonderCruks - Online Gokken Zonder CRUKS" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://casinosinlicenciaespana.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/mejores-casinos-sin-licencia-en-espana1.png" alt="Mejores Casinos Sin Licencia en España" width="160">
@@ -987,8 +875,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/sanctionslawyers-net.png" alt="SANCTIONS LAW FIRM" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://interpollawfirm.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/interpollawfirmcom.png" alt="Interpol Law Firm" width="160">
@@ -1035,22 +921,17 @@ All changes should be committed to `src/` files only. Before you open an issue p
       </a>
     </td>
     <td align="center" valign="middle">
-      <a href="https://vedonlyontiyhtiot.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/vedonlyontiyhtiot-com.svg" alt="Vedonlyontiyhtiot.com - Parhaat Vedolyöntiyhtiöt & Bonukset" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
       <a href="https://celebian.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/celebian.png" alt="Purchase TikTok followers, likes and views" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://views4you.com/buy-youtube-views/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/buy-youtube-views-views4you.png" alt="Buy Youtube Views" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://www.doublethebitcoin.net/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/doublethebitcoin.png" alt="Best Bitcoin Casinos" width="160">
@@ -1064,21 +945,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://nexussmoke.com/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/nexus-smoke.png" alt="Nexus Smoke Premium E-Liquid and Luxury Vape Products" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://spelpressen.se/casino-reportage/casino-utan-svensk-licens" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/spelpressen-se.png" alt="Casino utan Svensk Licens | Bästa Casinon utan Spelpaus 🎖️" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://betfans.nl/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/betfans.png" alt="BetFans - Alles over online wedden; Bookmakers Vergelijken" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://www.onlineunitedstatescasinos.com/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/online-united-states-casinos.png" alt="Top USA Online Casinos September 2023 | Online United States Casinos" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -1111,8 +977,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/4rabet.svg" alt="cricket betting app" width="160">
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle">
       <a href="https://www.wisergamblers.com/ca/" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/wisergamblers.png" alt="WiserGamblers | Best Online Gambling Guide" width="160">
@@ -1123,6 +987,8 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/fastbet-bet-ca.png" alt="Fastest Payout Casinos in Canada [2022]" width="160">
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle">
       <a href="https://cliquestudios.com" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/cliquestudios.png" alt="Clique Studios - Creative Digital Transformation" width="160">
@@ -1131,11 +997,6 @@ All changes should be committed to `src/` files only. Before you open an issue p
     <td align="center" valign="middle">
       <a href="https://correctcasinos.com" target="_blank">
         <img src="https://swiperjs.com/images/sponsors/correctcasinos.png" alt="Correct Casinos | The Ultimate Guide to the Legit Online Casinos" width="160">
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href="https://writingmetier.com/extended-essay-writing-service/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/writingmetier.png" alt="IB extended essay writing service" width="160">
       </a>
     </td>
     <td align="center" valign="middle">
@@ -1148,11 +1009,10 @@ All changes should be committed to `src/` files only. Before you open an issue p
         <img src="https://swiperjs.com/images/sponsors/veepn.png" alt="VPN for Chrome to Make Web Surfing 100% Safe" width="160">
       </a>
     </td>
-    <td align="center" valign="middle">
-      <a href="https://gamblizard.com/deposit-bonuses/deposit-10-pound/" target="_blank">
-        <img src="https://swiperjs.com/images/sponsors/gamblizard.png" alt="Deposit £10 Play with 30, 40, 50, 60, 70, or 80 Pounds✔️ GambLizard" width="160">
-      </a>
-    </td>
+    <td align="center" valign="middle"></td>
+    <td align="center" valign="middle"></td>
+    <td align="center" valign="middle"></td>
+    <td align="center" valign="middle"></td>
     <td align="center" valign="middle"></td>
     <td align="center" valign="middle"></td>
     <td align="center" valign="middle"></td>
