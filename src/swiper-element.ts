@@ -35,10 +35,6 @@ const ClassToExtend = (typeof window === 'undefined' || typeof HTMLElement === '
   ? DummyHTMLElement
   : HTMLElement) as unknown as typeof HTMLElement;
 
-interface PartAware extends HTMLElement {
-  part: DOMTokenList;
-}
-
 const addStyle = (shadowRoot: ShadowRoot, styles: string): void => {
   if (typeof CSSStyleSheet !== 'undefined' && shadowRoot.adoptedStyleSheets) {
     const styleSheet = new CSSStyleSheet();
@@ -90,7 +86,7 @@ class SwiperContainer extends ClassToExtend {
     if (!this.rendered) return;
     if (this.slideSlots > currentSideSlots) {
       for (let i = currentSideSlots; i < this.slideSlots; i += 1) {
-        const slideEl = document.createElement('swiper-slide') as PartAware;
+        const slideEl = document.createElement('swiper-slide');
         slideEl.setAttribute('part', `slide slide-${i + 1}`);
         const slotEl = document.createElement('slot');
         slotEl.setAttribute('name', `slide-${i + 1}`);
@@ -129,9 +125,12 @@ class SwiperContainer extends ClassToExtend {
       this.shadowRoot!.appendChild(linkEl);
     });
 
-    const el = document.createElement('div') as PartAware;
+    const el = document.createElement('div');
     el.classList.add('swiper');
-    el.part.add('container');
+    // `setAttribute` rather than `el.part.add`: `Element.part` is absent on some engines seen
+    // in the field, and render() runs from connectedCallback, so a TypeError here kills the
+    // element entirely instead of merely dropping a ::part() styling hook.
+    el.setAttribute('part', 'container');
 
     setInnerHTML(
       el,
@@ -325,9 +324,9 @@ class SwiperSlide extends ClassToExtend {
     addStyle(this.shadowRoot!, SwiperSlideCSS);
     this.shadowRoot!.appendChild(document.createElement('slot'));
     if (lazy) {
-      const lazyDiv = document.createElement('div') as PartAware;
+      const lazyDiv = document.createElement('div');
       lazyDiv.classList.add('swiper-lazy-preloader');
-      lazyDiv.part.add('preloader');
+      lazyDiv.setAttribute('part', 'preloader');
       this.shadowRoot!.appendChild(lazyDiv);
     }
   }

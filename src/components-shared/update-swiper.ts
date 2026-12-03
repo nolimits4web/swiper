@@ -15,10 +15,6 @@ export interface UpdateSwiperArgs {
 
 type ModuleKey = 'navigation' | 'pagination' | 'scrollbar';
 
-interface PartAwareElement extends HTMLElement {
-  part: DOMTokenList;
-}
-
 export function updateSwiper(args: UpdateSwiperArgs): void {
   let { nextEl, prevEl, scrollbarEl, paginationEl } = args;
   const { swiper, slides, passedParams, changedParams } = args;
@@ -223,9 +219,10 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
 
   if (needPaginationInit && pagination) {
     if (swiper.isElement && (!paginationEl || typeof paginationEl === 'string')) {
-      const el = document.createElement('div') as PartAwareElement;
+      const el = document.createElement('div');
       el.classList.add('swiper-pagination');
-      el.part.add('pagination');
+      // `setAttribute` rather than `el.part.add`, see the note in swiper-element.ts.
+      el.setAttribute('part', 'pagination');
       swiper.el.appendChild(el);
       paginationEl = el;
     }
@@ -239,9 +236,9 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
 
   if (needScrollbarInit && scrollbar) {
     if (swiper.isElement && (!scrollbarEl || typeof scrollbarEl === 'string')) {
-      const el = document.createElement('div') as PartAwareElement;
+      const el = document.createElement('div');
       el.classList.add('swiper-scrollbar');
-      el.part.add('scrollbar');
+      el.setAttribute('part', 'scrollbar');
       swiper.el.appendChild(el);
       scrollbarEl = el;
     }
@@ -255,18 +252,18 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
   if (needNavigationInit && navigation) {
     if (swiper.isElement) {
       if (!nextEl || typeof nextEl === 'string') {
-        const el = document.createElement('div') as PartAwareElement;
+        const el = document.createElement('div');
         el.classList.add('swiper-button-next');
         setInnerHTML(el, navigation.arrowSvg);
-        el.part.add('button-next');
+        el.setAttribute('part', 'button-next');
         swiper.el.appendChild(el);
         nextEl = el;
       }
       if (!prevEl || typeof prevEl === 'string') {
-        const el = document.createElement('div') as PartAwareElement;
+        const el = document.createElement('div');
         el.classList.add('swiper-button-prev');
         setInnerHTML(el, navigation.arrowSvg);
-        el.part.add('button-prev');
+        el.setAttribute('part', 'button-prev');
         swiper.el.appendChild(el);
         prevEl = el;
       }

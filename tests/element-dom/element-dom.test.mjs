@@ -45,20 +45,9 @@ for (const key of Object.getOwnPropertyNames(win)) {
 }
 globalThis.window = win;
 
-// happy-dom doesn't implement the shadow-parts `part` DOMTokenList that render() calls
-// `.add()` on. Minimal shim — the test doesn't assert on part attributes.
-if (!('part' in win.Element.prototype)) {
-  Object.defineProperty(win.Element.prototype, 'part', {
-    configurable: true,
-    get() {
-      const el = this;
-      return {
-        add: (...names) =>
-          el.setAttribute('part', `${el.getAttribute('part') || ''} ${names.join(' ')}`.trim()),
-      };
-    },
-  });
-}
+// NOTE: there is deliberately no `Element.part` shim here. happy-dom doesn't implement that
+// DOMTokenList, and neither do some engines in the field, so running without one keeps this
+// whole file a guard for the regression covered by the "shadow parts" test below.
 
 const { register } = await import(dist('swiper-element-bundle.mjs'));
 register();
@@ -130,6 +119,46 @@ await check('boolean navigation/pagination/scrollbar render their controls', asy
   assert.ok(sr.querySelector('.swiper-button-next'), 'next button must render');
   assert.ok(sr.querySelector('.swiper-pagination'), 'pagination must render');
   assert.ok(sr.querySelector('.swiper-scrollbar'), 'scrollbar must render');
+  return container;
+});
+
+// Regression: render() set shadow parts with `el.part.add(...)`. `Element.part` is absent on
+// some engines still in the field (a vendor mobile browser's Chrome UA token says nothing
+// about the engine under it), and render() runs from connectedCallback, so the TypeError took
+// out the whole element: the user got no carousel, to buy a ::part() styling hook that costs
+// nothing when missing. Parts are set with setAttribute now, which every engine has.
+// updateSwiper() builds the controls the same way on a prop change, so check that path too.
+await check('sets shadow parts without Element.part', async () => {
+  assert.equal(
+    'part' in win.Element.prototype,
+    false,
+    'this check is only meaningful while happy-dom has no Element.part',
+  );
+  const container = mountContainer({ slideCount: 3 });
+  const sr = container.shadowRoot;
+  assert.equal(sr.querySelector('.swiper').getAttribute('part'), 'container');
+
+  // The controls are built by updateSwiper() on a prop change, each in its own branch.
+  container.pagination = true;
+  assert.equal(sr.querySelector('.swiper-pagination').getAttribute('part'), 'pagination');
+  container.scrollbar = true;
+  assert.equal(sr.querySelector('.swiper-scrollbar').getAttribute('part'), 'scrollbar');
+  container.navigation = true;
+  assert.equal(sr.querySelector('.swiper-button-next').getAttribute('part'), 'button-next');
+  assert.equal(sr.querySelector('.swiper-button-prev').getAttribute('part'), 'button-prev');
+  return container;
+});
+
+// The last part-setting site: the lazy preloader inside a slide's own shadow root.
+await check('a lazy slide gets its preloader part without Element.part', async () => {
+  const container = doc.createElement('swiper-container');
+  const slide = doc.createElement('swiper-slide');
+  slide.setAttribute('lazy', '');
+  container.appendChild(slide);
+  doc.body.appendChild(container);
+  const preloader = slide.shadowRoot.querySelector('.swiper-lazy-preloader');
+  assert.ok(preloader, 'the preloader must be rendered for a lazy slide');
+  assert.equal(preloader.getAttribute('part'), 'preloader');
   return container;
 });
 
