@@ -15,13 +15,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { Window } from 'happy-dom';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '..', '..', 'dist');
-const dist = (p) => path.join(distDir, p);
+const dist = (p) => pathToFileURL(path.join(distDir, p)).href;
 
 if (!fs.existsSync(distDir)) {
   console.error('dist/ missing — run `npm run build:prod` first.');
@@ -116,6 +116,82 @@ await check('detects slotted slides (slidesEl = host, not shadow root)', async (
   assert.equal(container.swiper.initialized, true, 'swiper must be initialized');
   assert.equal(container.swiper.isElement, true, 'isElement must be true for the web component');
   assert.equal(container.swiper.slides.length, 3, 'all 3 slides must be detected');
+  return container;
+});
+
+// Regression 8125: dynamically added named slots must stay synchronized with loop/auto sizing.
+await check('dynamic named slots stay available in loop + slidesPerView auto', async () => {
+  const container = doc.createElement('swiper-container');
+  container.setAttribute('loop', '');
+  container.setAttribute('slides-per-view', 'auto');
+  container.injectStyles = ['swiper-slide { width: 50vw; flex: 0 0 50vw; }'];
+  for (let i = 0; i < 3; i += 1) {
+    const content = doc.createElement('div');
+    content.setAttribute('slot', `slide-${i}`);
+    content.textContent = `Slide ${i + 1}`;
+    container.appendChild(content);
+  }
+  doc.body.appendChild(container);
+
+  for (let i = 3; i < 20; i += 1) {
+    const content = doc.createElement('div');
+    content.setAttribute('slot', `slide-${i}`);
+    content.textContent = `Slide ${i + 1}`;
+    container.appendChild(content);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  const hostSlides = [...container.querySelectorAll('[slot^="slide-"]')];
+  assert.equal(hostSlides.length, 20, 'all 20 slide contents must remain in the host');
+  hostSlides.forEach((slide, index) => {
+    assert.equal(slide.slot, `slide-${index}`, 'host slot name must remain zero-based');
+  });
+
+  const wrapperSlides = [
+    ...container.shadowRoot.querySelectorAll('.swiper-wrapper > swiper-slide'),
+  ];
+  assert.ok(wrapperSlides.length >= 20, 'loop wrappers must cover all 20 source slides');
+  const projectedSlots = wrapperSlides
+    .map((slide) => slide.querySelector('slot')?.getAttribute('name'))
+    .filter(Boolean);
+  const expectedSlots = Array.from({ length: 20 }, (_, index) => `slide-${index}`);
+  assert.deepEqual(
+    [...new Set(projectedSlots)].sort(
+      (a, b) => Number(a.slice('slide-'.length)) - Number(b.slice('slide-'.length)),
+    ),
+    expectedSlots,
+    'every source slot must have a matching projection',
+  );
+  const assignedContents = wrapperSlides
+    .flatMap((slide) => [...slide.querySelectorAll('slot')])
+    .flatMap((slot) => slot.assignedNodes())
+    .filter((node) => node.nodeType === 1)
+    .map((node) => node.getAttribute('slot'));
+  assert.deepEqual(
+    [...new Set(assignedContents)].sort(
+      (a, b) => Number(a.slice('slide-'.length)) - Number(b.slice('slide-'.length)),
+    ),
+    expectedSlots,
+    'every source slide must be assigned to its matching slot',
+  );
+
+  assert.ok(container.swiper.slides.length >= 20, 'Swiper must recalc all 20 loop slides');
+  assert.ok(
+    container.swiper.slidesSizesGrid.length >= 20,
+    `all 20 slide sizes must be in the grid (${container.swiper.slidesSizesGrid.length}/${container.swiper.slides.length})`,
+  );
+  assert.equal(container.swiper.realIndex, 0, 'loop rebuild must preserve the real slide index');
+
+  container.querySelector('[slot="slide-19"]').remove();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(container.slideSlots, 19, 'removing the last named slide updates the slot count');
+  assert.ok(
+    ![...container.shadowRoot.querySelectorAll('.swiper-wrapper > swiper-slide')]
+      .map((slide) => slide.querySelector('slot')?.getAttribute('name'))
+      .includes('slide-19'),
+    'removed slides must not leave a stale slot projection',
+  );
+
   return container;
 });
 
