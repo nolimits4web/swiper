@@ -124,10 +124,18 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
 
   interface ModuleInstanceLike {
     destroy(): void;
-    el?: HTMLElement;
-    nextEl?: HTMLElement;
-    prevEl?: HTMLElement;
+    el?: HTMLElement | HTMLElement[] | null;
+    nextEl?: HTMLElement | HTMLElement[] | null;
+    prevEl?: HTMLElement | HTMLElement[] | null;
   }
+  const removeOwnedElements = (target: HTMLElement | HTMLElement[] | null | undefined) => {
+    const els = Array.isArray(target) ? target : [target];
+    els.forEach((subEl) => {
+      if (subEl && typeof subEl.remove === 'function' && swiper.el?.contains(subEl)) {
+        subEl.remove();
+      }
+    });
+  };
   const destroyModule = (mod: ModuleKey) => {
     const moduleInstance = swiper[mod] as ModuleInstanceLike | undefined;
     if (!moduleInstance) return;
@@ -136,8 +144,8 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
     const currentObj = isObject(currentModule) ? currentModule : undefined;
     if (mod === 'navigation') {
       if (swiper.isElement) {
-        moduleInstance.prevEl?.remove();
-        moduleInstance.nextEl?.remove();
+        removeOwnedElements(moduleInstance.prevEl);
+        removeOwnedElements(moduleInstance.nextEl);
       }
       if (currentObj) {
         currentObj.prevEl = undefined;
@@ -147,7 +155,7 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
       moduleInstance.nextEl = undefined;
     } else {
       if (swiper.isElement) {
-        moduleInstance.el?.remove();
+        removeOwnedElements(moduleInstance.el);
       }
       if (currentObj) currentObj.el = undefined;
       moduleInstance.el = undefined;
