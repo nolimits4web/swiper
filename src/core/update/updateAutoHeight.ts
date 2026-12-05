@@ -19,8 +19,8 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
     return swiper.slides[index];
   };
   // Find slides currently in view
-  if (swiper.params.slidesPerView !== 'auto' && (swiper.params.slidesPerView as number) > 1) {
-    if (swiper.params.centeredSlides) {
+  if (swiper.params.slidesPerView === 'auto' || (swiper.params.slidesPerView as number) > 1) {
+    if (swiper.params.centeredSlides || swiper.params.slidesPerView === 'auto') {
       (swiper.visibleSlides || []).forEach((slide) => {
         activeSlides.push(slide);
       });

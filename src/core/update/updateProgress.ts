@@ -48,7 +48,10 @@ export default function updateProgress(this: Swiper, translate?: number): void {
     isEnd,
   });
 
-  if (params.watchSlidesProgress || (params.centeredSlides && params.autoHeight))
+  if (
+    params.watchSlidesProgress ||
+    (params.autoHeight && (params.centeredSlides || params.slidesPerView === 'auto'))
+  )
     swiper.updateSlidesProgress(translate);
 
   if (isBeginning && !wasBeginning) {
