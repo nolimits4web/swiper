@@ -529,6 +529,20 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       let firstIndex: number = 0;
       let lastIndex: number = 0;
       let midIndex: number = 0;
+      bullets.forEach((bulletEl: HTMLElement) => {
+        const classesToRemove: string[] = [
+          '',
+          '-next',
+          '-next-next',
+          '-prev',
+          '-prev-prev',
+          '-main',
+        ]
+          .map((suffix) => `${params.bulletActiveClass}${suffix}`)
+          .flatMap((s) => (typeof s === 'string' && s.includes(' ') ? s.split(' ') : [s]));
+        bulletEl.classList.remove(...classesToRemove);
+      });
+      // Measure the base size, before adding active styles for the new slide.
       if (params.dynamicBullets) {
         bulletSize = elementOuterSize(
           bullets[0]!,
@@ -551,19 +565,6 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
         lastIndex = firstIndex + (Math.min(bullets.length, params.dynamicMainBullets) - 1);
         midIndex = (lastIndex + firstIndex) / 2;
       }
-      bullets.forEach((bulletEl: HTMLElement) => {
-        const classesToRemove: string[] = [
-          '',
-          '-next',
-          '-next-next',
-          '-prev',
-          '-prev-prev',
-          '-main',
-        ]
-          .map((suffix) => `${params.bulletActiveClass}${suffix}`)
-          .flatMap((s) => (typeof s === 'string' && s.includes(' ') ? s.split(' ') : [s]));
-        bulletEl.classList.remove(...classesToRemove);
-      });
 
       if (els.length > 1) {
         bullets.forEach((bullet: HTMLElement) => {
