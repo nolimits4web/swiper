@@ -23,9 +23,6 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 const root = path.resolve(__dirname, '..');
 const src = (p) => path.resolve(root, 'src', p);
 
-// Params that can't be expressed as an attribute string (they hold modules, arrays or
-// functions); they stay available as element properties.
-const SKIP_ATTRIBUTES = ['modules', 'injectStyles', 'injectStylesUrls'];
 const EVENTS_PREFIX = 'swiper';
 
 const propToAttr = (name) => name.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`);
@@ -51,6 +48,8 @@ const readStringArray = (sourceFile, name) => {
   return result;
 };
 
+// Params holding only modules, arrays or functions can't be written as an attribute string;
+// they stay available as element properties.
 const isAttributeValue = (type) => {
   const parts = type.isUnion() ? type.types : [type];
   return parts.some(
@@ -96,10 +95,14 @@ export default async function buildWebTypes() {
   const toAttribute = (name, symbol) => {
     const type = typeOf(symbol);
     const typeString = checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
+    // A bare attribute (`<swiper-container loop navigation>`) is parsed as `true`.
+    const acceptsTrue = (type.isUnion() ? type.types : [type]).some(
+      (t) => t.flags & ts.TypeFlags.BooleanLike,
+    );
     return {
       name,
       ...describe(symbol),
-      value: { type: typeString, ...(typeString === 'boolean' ? { required: false } : {}) },
+      value: { type: typeString, ...(acceptsTrue ? { required: false } : {}) },
     };
   };
 
@@ -119,7 +122,7 @@ export default async function buildWebTypes() {
   paramsList.forEach((rawName) => {
     const name = rawName.replace('_', '');
     const symbol = option(name);
-    if (!symbol || SKIP_ATTRIBUTES.includes(name)) return;
+    if (!symbol || !isAttributeValue(checker.getTypeOfSymbol(symbol))) return;
     attributes.push(toAttribute(propToAttr(name), symbol));
   });
   modulesParamsList.forEach((moduleAttr) => {

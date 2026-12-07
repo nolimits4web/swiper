@@ -91,6 +91,10 @@ await check('swiper-container lists core and module attributes once each', () =>
   for (const name of ['modules', 'inject-styles', 'pagination-render-bullet']) {
     assert.ok(!names.includes(name), `${name} can't be set from an attribute`);
   }
+  for (const name of ['loop', 'navigation', 'free-mode']) {
+    const attr = container.attributes.find((a) => a.name === name);
+    assert.equal(attr.value.required, false, `bare \`${name}\` attribute should be allowed`);
+  }
   for (const attr of container.attributes) {
     assert.match(attr.name, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${attr.name} is not kebab-case`);
     assert.ok(attr.description, `${attr.name} has no description`);
