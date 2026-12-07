@@ -3,6 +3,7 @@
   "version": "14.5.0",
   "description": "Most modern mobile touch slider and framework with hardware accelerated transitions",
   "typings": "swiper.d.ts",
+  "web-types": "./web-types.json",
   "type": "module",
   "main": "./swiper.mjs",
   "module": "./swiper.mjs",
