@@ -96,7 +96,7 @@ export function getParams(
     const moduleParam = modulesParamsList.find((mParam) => attr.name.startsWith(`${mParam}-`));
     if (moduleParam) {
       const parentObjName = attrToProp(moduleParam);
-      const subObjName = attrToProp(attr.name.split(`${moduleParam}-`)[1]!);
+      const subObjName = attrToProp(attr.name.slice(moduleParam.length + 1));
       if (typeof passedParams[parentObjName] === 'undefined') {
         passedParams[parentObjName] = {};
       }

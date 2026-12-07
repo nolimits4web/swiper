@@ -5,6 +5,7 @@ import fs from 'fs-extra';
 import buildModules from './build-modules.js';
 import buildStyles from './build-styles.js';
 import buildTypes from './build-types.js';
+import buildWebTypes from './build-web-types.js';
 import emitTypes from './emit-types.js';
 import fixDtsExtensions from './fix-dts-extensions.js';
 import isProd from './utils/isProd.js';
@@ -47,6 +48,7 @@ class Build {
     .add('modules', buildModules)
     .add('types', buildTypes)
     .add('styles', buildStyles)
+    .add('web-types', buildWebTypes)
     // Must come last: rewrites relative specifiers in every emitted/copied
     // `.d.ts` so node16/nodenext consumers resolve them (see script header).
     .add('fix-dts-extensions', fixDtsExtensions)
