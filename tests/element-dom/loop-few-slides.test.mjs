@@ -285,6 +285,53 @@ for (const [count, slidesPerView] of [
   );
 }
 
+// https://github.com/nolimits4web/swiper/issues/8062: switching from 7 slides to 5 while
+// on slide 6 or 7 (slidesPerView: 3, centeredSlides, loop) left a blank slide in the view.
+// The React/Vue update path replaces the slide elements first, then reloops with
+// loopDestroy() / loopCreate() / update(). loopDestroy() slid to the old realIndex (5 or 6),
+// which no longer exists with 5 slides, so loopFix() found no active slide and never
+// rearranged the slides, and update() then clamped activeIndex to the last slide at the
+// edge of the view. Simulate that sequence here: reuse the first 5 slide elements with new
+// content and remove the rest, like a framework re-render with index keys.
+console.log('\nCentered loop survives shrinking the slide list (happy-dom, #8062)\n');
+
+for (let target = 0; target < 7; target += 1) {
+  await check(`7 -> 5 slides from slide ${target + 1}: view stays filled`, async () => {
+    const params = { centeredSlides: true, slidesPerView: 3, spaceBetween: 30, width: 720 };
+    const { el, swiper } = mountSwiper({ params, slideCount: 7 });
+    for (let i = 0; i < target; i += 1) swiper.slideNext(0);
+    await nextFrames();
+    assert.equal(swiper.realIndex, target, 'must start on the target slide');
+
+    const wrapper = el.querySelector('.swiper-wrapper');
+    [...wrapper.children].forEach((slide, i) => {
+      if (i < 5) slide.textContent = 'abcde'[i];
+      else slide.remove();
+    });
+    swiper.loopDestroy();
+    swiper.loopCreate();
+    swiper.update();
+    await nextFrames();
+
+    assert.equal(swiper.slides.length, 5, 'must have 5 slides after the switch');
+    assert.ok(
+      swiper.activeIndex >= 0 && swiper.activeIndex < 5,
+      `activeIndex ${swiper.activeIndex} must exist after the switch`,
+    );
+    assert.ok(viewFits(swiper), `gap after switching to 5 slides (${order(swiper)})`);
+    for (const [label, go] of [
+      ['slideNext', () => swiper.slideNext(0)],
+      ['slidePrev', () => swiper.slidePrev(0)],
+    ]) {
+      for (let i = 1; i <= 10; i += 1) {
+        go();
+        assert.ok(viewFits(swiper), `gap after ${label} #${i} (${order(swiper)})`);
+      }
+    }
+    return el;
+  });
+}
+
 console.log(`\nTests: ${passed} passed, ${failed} failed\n`);
 if (failed > 0) {
   process.exit(1);
