@@ -28,5 +28,9 @@ export default function loopDestroy(this: Swiper): void {
     slidesEl.append(slideEl);
   });
   swiper.recalcSlides();
-  swiper.slideTo(swiper.realIndex, 0);
+  // The slide list may have shrunk below the current realIndex before the reloop (e.g. a
+  // framework re-render switching from 7 slides to 5 while on slide 6 or 7, #8062). Sliding
+  // to an index that no longer exists leaves no active slide for loopCreate() to rearrange
+  // around, so the view ends up with a blank slide. Stay on the last slide instead.
+  swiper.slideTo(Math.min(swiper.realIndex, Math.max(swiper.slides.length - 1, 0)), 0);
 }
