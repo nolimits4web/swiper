@@ -114,6 +114,15 @@ export interface A11yOptions {
    * @default true
    */
   wrapperLiveRegion?: boolean;
+
+  /**
+   * Makes clickable pagination bullets a single tab stop. Only the active bullet is reachable
+   * with Tab; the arrow keys move to the previous or next bullet and go to its slide, and
+   * Home/End go to the first and last bullet, as in the WAI-ARIA tabbed carousel pattern
+   *
+   * @default false
+   */
+  paginationSingleTabStop?: boolean;
 }
 
 export interface A11yMethods {}
@@ -197,6 +206,7 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       id: null,
       scrollOnFocus: true,
       wrapperLiveRegion: true,
+      paginationSingleTabStop: false,
     },
   });
 
@@ -320,6 +330,49 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
     }
   }
 
+  function onPaginationArrowKey(e: KeyboardEvent): void {
+    const paginationParams = swiper.params.pagination as { bulletClass?: string } | undefined;
+    const targetEl = e.target as HTMLElement;
+    if (!targetEl.matches(classesToSelector(paginationParams?.bulletClass))) return;
+    const paginationEl = e.currentTarget as HTMLElement;
+    const bullets = swiper.pagination.bullets.filter((bulletEl: HTMLElement) =>
+      paginationEl.contains(bulletEl),
+    );
+    const index = bullets.indexOf(targetEl);
+    if (index < 0) return;
+    const reversed = swiper.isHorizontal() && swiper.rtl;
+    let nextIndex: number;
+    switch (e.key) {
+      case 'ArrowRight':
+        nextIndex = index + (reversed ? -1 : 1);
+        break;
+      case 'ArrowLeft':
+        nextIndex = index + (reversed ? 1 : -1);
+        break;
+      case 'ArrowDown':
+        nextIndex = index + 1;
+        break;
+      case 'ArrowUp':
+        nextIndex = index - 1;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = bullets.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    // Wrap around, like a tab list
+    nextIndex = (nextIndex + bullets.length) % bullets.length;
+    const nextBulletEl = bullets[nextIndex];
+    if (!nextBulletEl || nextIndex === index) return;
+    nextBulletEl.focus();
+    nextBulletEl.click();
+  }
+
   function updateNavigation(): void {
     if (swiper.params.loop || swiper.params.rewind || !swiper.navigation) return;
     const { nextEl, prevEl } = swiper.navigation;
@@ -361,9 +414,23 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       renderBullet?: unknown;
       bulletActiveClass?: string;
     };
-    swiper.pagination.bullets.forEach((bulletEl: HTMLElement) => {
+    const singleTabStop = params.paginationSingleTabStop;
+    const bulletActiveSelector = classesToSelector(paginationParams.bulletActiveClass);
+    const hasActiveBullet = swiper.pagination.bullets.some((bulletEl: HTMLElement) =>
+      bulletEl.matches(bulletActiveSelector),
+    );
+    swiper.pagination.bullets.forEach((bulletEl: HTMLElement, bulletIndex: number) => {
       if (paginationParams.clickable) {
-        makeElFocusable(bulletEl);
+        // With a single tab stop only the active bullet (or the first one, until a bullet is
+        // active) is in the tab order; the arrow keys reach the others.
+        if (
+          !singleTabStop ||
+          (hasActiveBullet ? bulletEl.matches(bulletActiveSelector) : bulletIndex === 0)
+        ) {
+          makeElFocusable(bulletEl);
+        } else {
+          makeElNotFocusable(bulletEl);
+        }
         if (!paginationParams.renderBullet) {
           addElRole(bulletEl, 'button');
           addElLabel(
@@ -375,7 +442,7 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
           );
         }
       }
-      if (bulletEl.matches(classesToSelector(paginationParams.bulletActiveClass))) {
+      if (bulletEl.matches(bulletActiveSelector)) {
         bulletEl.setAttribute('aria-current', 'true');
       } else {
         bulletEl.removeAttribute('aria-current');
@@ -579,6 +646,9 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       const paginationEl = makeElementsArray(swiper.pagination.el);
       paginationEl.forEach((el: HTMLElement) => {
         el.addEventListener('keydown', onEnterOrSpaceKey);
+        if (params.paginationSingleTabStop) {
+          el.addEventListener('keydown', onPaginationArrowKey);
+        }
       });
     }
 
@@ -611,6 +681,7 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       const paginationEl = makeElementsArray(swiper.pagination.el);
       paginationEl.forEach((el: HTMLElement) => {
         el.removeEventListener('keydown', onEnterOrSpaceKey);
+        el.removeEventListener('keydown', onPaginationArrowKey);
       });
     }
 
