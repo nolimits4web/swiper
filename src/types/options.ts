@@ -138,6 +138,15 @@ export interface SwiperOptions {
   autoHeight?: boolean;
 
   /**
+   * Enables CSS Grid on `.swiper-wrapper` and CSS Subgrid on `.swiper-slide` so slide children align across slides
+   *
+   * @note Not intended to be combined with multi-row `grid.rows > 1`
+   *
+   * @default false
+   */
+  subgrid?: boolean;
+
+  /**
    * Set to `true` to round values of slides width and height to prevent blurry texts on usual
    * resolution screens (if you have such)
    *

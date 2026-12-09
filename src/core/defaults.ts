@@ -35,6 +35,9 @@ const defaults = {
   // Autoheight
   autoHeight: false,
 
+  // CSS Subgrid
+  subgrid: false,
+
   // Set wrapper width
   setWrapperSize: false,
 

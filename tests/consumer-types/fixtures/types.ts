@@ -10,6 +10,7 @@ import type { NavigationOptions, PaginationOptions, AutoplayOptions } from 'swip
 
 const opts: SwiperOptions = {
   slidesPerView: 'auto',
+  subgrid: true,
   navigation: true,
   pagination: { clickable: true },
 };

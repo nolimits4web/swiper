@@ -52,6 +52,26 @@ export default function updateSlides(this: Swiper): void {
     spaceBetween = parseFloat(spaceBetween);
   }
 
+  const gridEnabled = params.grid && params.grid.rows! > 1 && swiper.grid;
+  let usesCssGridGap = false;
+  if (spaceBetween === 0 && !gridEnabled && wrapperEl) {
+    const wrapperStyles = getComputedStyle(wrapperEl);
+    if (
+      params.subgrid ||
+      wrapperStyles.display === 'grid' ||
+      wrapperStyles.display === 'inline-grid'
+    ) {
+      const gapValue = wrapperStyles.getPropertyValue(
+        swiper.isHorizontal() ? 'column-gap' : 'row-gap',
+      );
+      const parsedGap = parseFloat(gapValue);
+      if (parsedGap > 0) {
+        spaceBetween = parsedGap;
+        usesCssGridGap = true;
+      }
+    }
+  }
+
   swiper.virtualSize =
     -(spaceBetween as number) - (offsetBefore as number) - (offsetAfter as number);
 
@@ -78,7 +98,6 @@ export default function updateSlides(this: Swiper): void {
     setCSSProperty(wrapperEl, '--swiper-slides-offset-after', `${offsetAfter}px`);
   }
 
-  const gridEnabled = params.grid && params.grid.rows! > 1 && swiper.grid;
   if (gridEnabled) {
     swiper.grid.initSlides(slides);
   } else if (swiper.grid) {
@@ -210,12 +229,13 @@ export default function updateSlides(this: Swiper): void {
 
   swiper.virtualSize = Math.max(swiper.virtualSize, swiperSize) + (offsetAfter as number);
 
+  const trailingSpace = usesCssGridGap ? 0 : (spaceBetween as number);
   if (rtl && wrongRTL && (params.effect === 'slide' || params.effect === 'coverflow')) {
-    wrapperEl.style.width = `${swiper.virtualSize + (spaceBetween as number)}px`;
+    wrapperEl.style.width = `${swiper.virtualSize + trailingSpace}px`;
   }
   if (params.setWrapperSize) {
     (wrapperEl.style as unknown as Record<string, string>)[swiper.getDirectionLabel('width')] = `${
-      swiper.virtualSize + (spaceBetween as number)
+      swiper.virtualSize + trailingSpace
     }px`;
   }
 
@@ -305,7 +325,7 @@ export default function updateSlides(this: Swiper): void {
   }
   if (snapGrid.length === 0) snapGrid = [0];
 
-  if (spaceBetween !== 0) {
+  if (spaceBetween !== 0 && !usesCssGridGap) {
     const key =
       swiper.isHorizontal() && rtl ? 'marginLeft' : swiper.getDirectionLabel('marginRight');
     slides
