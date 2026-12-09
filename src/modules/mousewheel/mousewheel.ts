@@ -351,21 +351,23 @@ const Mousewheel: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     if (params.invert) delta = -delta;
 
     // Get the scroll positions
-    let positions = swiper.getTranslate() + delta * (params.sensitivity ?? 1);
+    const currentTranslate = swiper.getTranslate();
+    let positions = currentTranslate + delta * (params.sensitivity ?? 1);
 
     if (positions >= swiper.minTranslate()) positions = swiper.minTranslate();
     if (positions <= swiper.maxTranslate()) positions = swiper.maxTranslate();
 
-    // When loop is true:
-    //     the disableParentSwiper will be true.
-    // When loop is false:
-    //     if the scroll positions is not on edge,
-    //     then the disableParentSwiper will be true.
-    //     if the scroll on edge positions,
-    //     then the disableParentSwiper will be false.
+    // When loop is true, or when the slider was not already at the edge in the
+    // scroll direction (even if a large wheel delta clamps to min/maxTranslate),
+    // keep the event on this nested swiper so parent swipers do not also scroll.
+    const isAtMinEdge = delta > 0 && Math.abs(currentTranslate - swiper.minTranslate()) < 1;
+    const isAtMaxEdge = delta < 0 && Math.abs(currentTranslate - swiper.maxTranslate()) < 1;
     disableParentSwiper = swiper.params.loop
       ? true
-      : !(positions === swiper.minTranslate() || positions === swiper.maxTranslate());
+      : !(
+          (positions === swiper.minTranslate() && isAtMinEdge) ||
+          (positions === swiper.maxTranslate() && isAtMaxEdge)
+        );
 
     if (disableParentSwiper && swiper.params.nested) e.stopPropagation();
 
