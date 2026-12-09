@@ -291,7 +291,11 @@ export default function onTouchMove(
       swiper.loopFix({ direction: 'prev', setTranslate: true, activeSlideIndex: 0 });
     }
     if (data.currentTranslate > swiper.minTranslate()) {
-      disableParentSwiper = false;
+      // Only hand off to parent if this gesture started at the beginning edge;
+      // dragging past the edge after moving within this swiper must not also slide an ancestor.
+      if (startTranslate >= swiper.minTranslate() - 1) {
+        disableParentSwiper = false;
+      }
       if (params.resistance) {
         data.currentTranslate =
           swiper.minTranslate() -
@@ -328,7 +332,9 @@ export default function onTouchMove(
       });
     }
     if (data.currentTranslate < swiper.maxTranslate()) {
-      disableParentSwiper = false;
+      if (startTranslate <= swiper.maxTranslate() + 1) {
+        disableParentSwiper = false;
+      }
       if (params.resistance) {
         data.currentTranslate =
           swiper.maxTranslate() +
