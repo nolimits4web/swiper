@@ -99,6 +99,10 @@ declare const Swiper: DefineComponent<
       type: BooleanConstructor;
       default: undefined;
     };
+    subgrid: {
+      type: BooleanConstructor;
+      default: undefined;
+    };
     setWrapperSize: {
       type: BooleanConstructor;
       default: undefined;

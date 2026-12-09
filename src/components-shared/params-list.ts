@@ -26,6 +26,7 @@ const paramsList: string[] = [
   '_edgeSwipeThreshold',
   '_freeMode',
   '_autoHeight',
+  '_subgrid',
   'setWrapperSize',
   'virtualTranslate',
   '_effect',

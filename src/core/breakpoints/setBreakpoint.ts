@@ -1,4 +1,5 @@
 import { extend } from '../../shared/utils';
+import { syncSubgridClass } from '../classes/addClasses';
 import type { Swiper, SwiperOptions } from '../core';
 
 const isGridEnabled = (swiper: Swiper, params: SwiperOptions): boolean => {
@@ -91,6 +92,10 @@ export default function setBreakpoint(this: Swiper): void {
     swiper.changeDirection();
   }
   extend(swiper.params, breakpointParams);
+
+  if (initialized) {
+    syncSubgridClass(swiper);
+  }
 
   const isEnabled = swiper.params.enabled;
   const hasLoop = swiper.params.loop;

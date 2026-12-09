@@ -16,6 +16,7 @@ import type { SwiperOptions as PublicSwiperOptions } from '../types/options';
 import type { CSSSelector, SwiperModule } from '../types/shared';
 import breakpoints from './breakpoints/index';
 import checkOverflow from './check-overflow/index';
+import { syncSubgridClass } from './classes/addClasses';
 import classes from './classes/index';
 import defaults from './defaults';
 import eventsEmitter from './events-emitter';
@@ -1065,6 +1066,8 @@ export class Swiper {
     if (params.breakpoints) {
       swiper.setBreakpoint();
     }
+
+    syncSubgridClass(swiper);
 
     if (params.lazyPreload) {
       [...swiper.el.querySelectorAll('[loading="lazy"]')].forEach((imageEl) => {

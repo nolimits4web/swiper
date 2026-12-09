@@ -160,6 +160,7 @@ const Swiper = defineComponent({
     },
     edgeSwipeThreshold: { type: Number, default: undefined },
     autoHeight: { type: Boolean, default: undefined },
+    subgrid: { type: Boolean, default: undefined },
     setWrapperSize: { type: Boolean, default: undefined },
     virtualTranslate: { type: Boolean, default: undefined },
     effect: { type: String as PropType<SwiperOptions['effect']>, default: undefined },

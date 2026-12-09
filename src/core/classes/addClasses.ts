@@ -18,6 +18,23 @@ function prepareClasses(entries: ClassEntry[], prefix: string): string[] {
   return resultClasses;
 }
 
+export function syncSubgridClass(swiper: Swiper): void {
+  const { el, classNames, params } = swiper;
+  if (!el || typeof el === 'string') return;
+  const subgridClass = `${params.containerModifierClass}subgrid`;
+  const hasClass = el.classList.contains(subgridClass);
+  if (params.subgrid && !hasClass) {
+    el.classList.add(subgridClass);
+    if (!classNames.includes(subgridClass)) classNames.push(subgridClass);
+    swiper.emitContainerClasses();
+  } else if (!params.subgrid && hasClass) {
+    el.classList.remove(subgridClass);
+    const index = classNames.indexOf(subgridClass);
+    if (index >= 0) classNames.splice(index, 1);
+    swiper.emitContainerClasses();
+  }
+}
+
 export default function addClasses(this: Swiper): void {
   const swiper = this;
   const { classNames, params, rtl, el, device } = swiper;
@@ -27,6 +44,7 @@ export default function addClasses(this: Swiper): void {
     params.direction!,
     { 'free-mode': swiper.params.freeMode && params.freeMode!.enabled },
     { 'autoheight': params.autoHeight },
+    { 'subgrid': params.subgrid },
     { 'rtl': rtl },
     { 'grid': params.grid && params.grid.rows! > 1 },
     { 'grid-column': params.grid && params.grid.rows! > 1 && params.grid.fill === 'column' },
