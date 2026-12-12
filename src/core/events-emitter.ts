@@ -73,14 +73,16 @@ export default {
       if (typeof handler === 'undefined') {
         self.eventsListeners[event] = [];
       } else if (self.eventsListeners[event]) {
-        self.eventsListeners[event]!.forEach((eventHandler: OnceHandler, index) => {
+        const listeners = self.eventsListeners[event]!;
+        for (let i = listeners.length - 1; i >= 0; i -= 1) {
+          const eventHandler = listeners[i] as OnceHandler;
           if (
             eventHandler === handler ||
             (eventHandler.__emitterProxy && eventHandler.__emitterProxy === handler)
           ) {
-            self.eventsListeners[event]!.splice(index, 1);
+            listeners.splice(i, 1);
           }
-        });
+        }
       }
     });
     return self;
@@ -108,12 +110,12 @@ export default {
 
     eventsArray.forEach((event) => {
       if (self.eventsAnyListeners && self.eventsAnyListeners.length) {
-        self.eventsAnyListeners.forEach((eventHandler) => {
+        self.eventsAnyListeners.slice().forEach((eventHandler) => {
           eventHandler.apply(context, [event, ...data]);
         });
       }
       if (self.eventsListeners && self.eventsListeners[event]) {
-        self.eventsListeners[event]!.forEach((eventHandler) => {
+        self.eventsListeners[event]!.slice().forEach((eventHandler) => {
           eventHandler.apply(context, data);
         });
       }
