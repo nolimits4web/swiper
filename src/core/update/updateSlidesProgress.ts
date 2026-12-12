@@ -53,8 +53,11 @@ export default function updateSlidesProgress(
     const slideBefore = -(offsetCenter - slideOffset);
     const slideAfter = slideBefore + swiper.slidesSizesGrid[i]!;
 
+    // slideOffset comes from offsetLeft, which is rounded to an integer, while translate
+    // and slidesSizesGrid can be fractional. Allow the same 1px tolerance isVisible uses
+    // below so a slide flush with an edge is not pushed outside by that rounding.
     const isFullyVisible =
-      slideBefore >= 0 && slideBefore <= swiper.size - swiper.slidesSizesGrid[i]!;
+      slideBefore >= -1 && slideBefore <= swiper.size - swiper.slidesSizesGrid[i]! + 1;
 
     const isVisible =
       (slideBefore >= 0 && slideBefore < swiper.size - 1) ||
