@@ -67,6 +67,10 @@ export default function onTouchMove(
 
   const pageX = targetTouch.pageX;
   const pageY = targetTouch.pageY;
+  // Browsers can fire a pointermove that doesn't move right after pointerdown, e.g. Chrome when the
+  // same click focuses the window (https://issues.chromium.org/issues/41458793). It must not cancel
+  // the click.
+  const hasMoved = pageX !== touches.startX || pageY !== touches.startY;
 
   if (e.preventedByNestedSwiper) {
     touches.startX = pageX;
@@ -75,7 +79,7 @@ export default function onTouchMove(
   }
 
   if (!swiper.allowTouchMove) {
-    if (!(e.target as HTMLElement).matches(data.focusableElements)) {
+    if (hasMoved && !(e.target as HTMLElement).matches(data.focusableElements)) {
       swiper.allowClick = false;
     }
     if (data.isTouched) {
@@ -127,8 +131,10 @@ export default function onTouchMove(
       e.target === document.activeElement &&
       (e.target as Element).matches(data.focusableElements)
     ) {
-      data.isMoved = true;
-      swiper.allowClick = false;
+      if (hasMoved) {
+        data.isMoved = true;
+        swiper.allowClick = false;
+      }
       return;
     }
   }
