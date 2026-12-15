@@ -479,7 +479,7 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       swiper.el.scrollTop = 0;
     }
     requestAnimationFrame(() => {
-      if (preventFocusHandler) return;
+      if (preventFocusHandler || swiper.destroyed) return;
       if (swiper.params.loop) {
         swiper.slideToLoop(
           swiper.getSlideIndexWhenGrid(
