@@ -530,12 +530,24 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       let lastIndex: number = 0;
       let midIndex: number = 0;
       if (params.dynamicBullets) {
-        bulletSize = elementOuterSize(
-          bullets[0]!,
-          swiper.isHorizontal() ? 'width' : 'height',
-          true,
-        );
         const dim = swiper.isHorizontal() ? 'width' : 'height';
+        // Measure an inactive bullet in the first pagination element.
+        const first = bullets[0]!;
+        const active = params.bulletActiveClass.split(' ');
+        const bullet =
+          bullets.length > els.length && active.every((cls) => first.classList.contains(cls))
+            ? bullets[1]!
+            : first;
+        const size = elementOuterSize(bullet, dim, true);
+        // A recently active bullet can still be transitioning back to its normal size.
+        const resizing = (a: Animation) =>
+          'transitionProperty' in a && a.transitionProperty === dim;
+        if (
+          bulletSize === undefined ||
+          (size !== bulletSize && !bullet.getAnimations?.().some(resizing))
+        ) {
+          bulletSize = size;
+        }
         els.forEach((subEl) => {
           subEl.style[dim] = `${(bulletSize ?? 0) * (params.dynamicMainBullets + 4)}px`;
         });

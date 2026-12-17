@@ -154,6 +154,46 @@ await check('explicit navigation nextEl/prevEl does not render default buttons',
   return container;
 });
 
+// Regression: #7591. A wider active bullet must not set the size of every slot.
+await check('dynamic pagination keeps its width when leaving the first slide', async () => {
+  const container = mountContainer({
+    attrs: {
+      width: '600',
+      pagination: '',
+      'pagination-dynamic-bullets': 'true',
+      'pagination-dynamic-main-bullets': '3',
+    },
+    slideCount: 8,
+  });
+  const { swiper } = container;
+  const { bullets, el } = swiper.pagination;
+  // happy-dom has no layout. Model a 4px bullet that expands to 16px when active.
+  let width = 4;
+  let shrinking = false;
+  bullets[0].getAnimations = () => (shrinking ? [{ transitionProperty: 'width' }] : []);
+  for (const bullet of bullets) {
+    bullet.style.margin = '0 2px';
+    Object.defineProperty(bullet, 'offsetWidth', {
+      get() {
+        if (bullet.classList.contains('swiper-pagination-bullet-active')) return 16;
+        return bullet === bullets[0] && shrinking ? 12 : width;
+      },
+    });
+  }
+  swiper.slideNext(0);
+  assert.equal(swiper.activeIndex, 1);
+  assert.equal(el.style.width, '56px'); // 7 slots of 4px + 2px on each side
+  assert.equal(bullets[0].style.left, '16px');
+  shrinking = true;
+  swiper.slideNext(0);
+  assert.equal(el.style.width, '56px');
+  shrinking = false;
+  width = 6;
+  swiper.pagination.update();
+  assert.equal(el.style.width, '70px');
+  return container;
+});
+
 // Regression 3 (#8202): virtual mode must render the FIRST slide. The v14 TS migration
 // initialized swiper.virtual.to as 0 instead of undefined, so the first update() treated
 // slide 0 as already rendered and never appended it — every core/element virtual swiper
