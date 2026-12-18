@@ -1,4 +1,5 @@
 import type { Swiper, SwiperModule } from '../../core/core';
+import type { CSSSelector } from '../../types/shared';
 
 export interface AutoplayOptions {
   /**
@@ -56,6 +57,25 @@ export interface AutoplayOptions {
   pauseOnMouseEnter?: boolean;
 
   /**
+   * String with CSS selector or HTML element of the element that will work as a
+   * play/pause button: a click on it stops autoplay when it runs and starts it when it is stopped.
+   * A selector is looked up inside the Swiper container first, then in the document.
+   *
+   * With the A11y module enabled it also gets an `aria-label` that follows the state
+   * (`a11y.autoplayStopMessage` / `a11y.autoplayStartMessage`).
+   *
+   * @default null
+   */
+  toggleEl?: CSSSelector | HTMLElement | null;
+
+  /**
+   * CSS class name added to the `toggleEl` element while autoplay is stopped
+   *
+   * @default 'swiper-autoplay-stopped'
+   */
+  toggleStoppedClass?: string;
+
+  /**
    * !INTERNAL Toggled by the runtime so other modules can read whether autoplay
    * is registered without re-deriving from the boolean/object union.
    */
@@ -72,6 +92,11 @@ export interface AutoplayMethods {
    * Whether autoplay is paused
    */
   paused: boolean;
+
+  /**
+   * HTMLElement of the autoplay toggle (play/pause) button, if `toggleEl` is set
+   */
+  toggleEl: HTMLElement | null;
 
   /**
    * If autoplay is paused, it contains time left (in ms) before transition to next slide
@@ -129,7 +154,8 @@ export interface AutoplayEvents {
 // All AutoplayOptions fields are optional in the public type, but extendParams
 // fills them in at module init time. Use this view internally to access defaults
 // without proliferating `!` non-null assertions through the module.
-type AutoplayParamsRuntime = Required<AutoplayOptions>;
+type AutoplayParamsRuntime = Required<Omit<AutoplayOptions, 'toggleEl'>> &
+  Pick<AutoplayOptions, 'toggleEl'>;
 
 declare module '../../core/core' {
   interface Swiper {
@@ -161,6 +187,7 @@ const Autoplay: SwiperModule = ({ swiper, extendParams, on, emit, params }) => {
     running: false,
     paused: false,
     timeLeft: 0,
+    toggleEl: null,
   } as AutoplayMethods;
 
   extendParams({
@@ -172,6 +199,8 @@ const Autoplay: SwiperModule = ({ swiper, extendParams, on, emit, params }) => {
       stopOnLastSlide: false,
       reverseDirection: false,
       pauseOnMouseEnter: false,
+      toggleEl: null,
+      toggleStoppedClass: 'swiper-autoplay-stopped',
     },
   });
 
@@ -432,6 +461,47 @@ const Autoplay: SwiperModule = ({ swiper, extendParams, on, emit, params }) => {
     document.removeEventListener('visibilitychange', onVisibilityChange);
   };
 
+  const updateToggle = (): void => {
+    const toggleEl = swiper.autoplay.toggleEl;
+    if (!toggleEl) return;
+    toggleEl.classList[swiper.autoplay.running ? 'remove' : 'add'](
+      ...getParams().toggleStoppedClass.split(' '),
+    );
+  };
+
+  const onToggleClick = (e: Event): void => {
+    e.preventDefault();
+    if (swiper.destroyed) return;
+    if (swiper.autoplay.running) stop();
+    else start();
+  };
+
+  const initToggle = (): void => {
+    const { toggleEl } = getParams();
+    if (!toggleEl) return;
+    let el: HTMLElement | null;
+    if (typeof toggleEl === 'string') {
+      el =
+        swiper.el.querySelector<HTMLElement>(toggleEl) ||
+        (swiper.isElement ? swiper.hostEl.querySelector<HTMLElement>(toggleEl) : null) ||
+        document.querySelector<HTMLElement>(toggleEl);
+    } else {
+      el = toggleEl as HTMLElement;
+    }
+    if (!el) return;
+    swiper.autoplay.toggleEl = el;
+    el.addEventListener('click', onToggleClick);
+    updateToggle();
+  };
+
+  const destroyToggle = (): void => {
+    const toggleEl = swiper.autoplay.toggleEl;
+    if (!toggleEl) return;
+    toggleEl.removeEventListener('click', onToggleClick);
+    toggleEl.classList.remove(...getParams().toggleStoppedClass.split(' '));
+    swiper.autoplay.toggleEl = null;
+  };
+
   on('init', () => {
     if (getParams().enabled) {
       attachMouseEvents();
@@ -439,6 +509,11 @@ const Autoplay: SwiperModule = ({ swiper, extendParams, on, emit, params }) => {
 
       start();
     }
+    initToggle();
+  });
+
+  on('autoplayStart autoplayStop', () => {
+    updateToggle();
   });
 
   on('destroy', () => {
@@ -447,6 +522,7 @@ const Autoplay: SwiperModule = ({ swiper, extendParams, on, emit, params }) => {
     if (swiper.autoplay.running) {
       stop();
     }
+    destroyToggle();
   });
 
   on('_freeModeStaticRelease', () => {

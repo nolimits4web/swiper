@@ -39,6 +39,20 @@ export interface A11yOptions {
   lastSlideMessage?: string;
 
   /**
+   * Message for screen readers for the autoplay toggle button (`autoplay.toggleEl`) while autoplay runs
+   *
+   * @default 'Stop automatic slide show'
+   */
+  autoplayStopMessage?: string;
+
+  /**
+   * Message for screen readers for the autoplay toggle button (`autoplay.toggleEl`) while autoplay is stopped
+   *
+   * @default 'Start automatic slide show'
+   */
+  autoplayStartMessage?: string;
+
+  /**
    * Message for screen readers for single pagination bullet
    *
    * @default 'Go to slide {{index}}'
@@ -187,6 +201,8 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       nextSlideMessage: 'Next slide',
       firstSlideMessage: 'This is the first slide',
       lastSlideMessage: 'This is the last slide',
+      autoplayStopMessage: 'Stop automatic slide show',
+      autoplayStartMessage: 'Start automatic slide show',
       paginationBulletMessage: 'Go to slide {{index}}',
       slideLabelMessage: '{{index}} / {{slidesLength}}',
       containerMessage: null,
@@ -205,6 +221,7 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
   };
 
   let liveRegion: HTMLElement | null = null;
+  let autoplayToggleEl: HTMLElement | null = null;
   let preventFocusHandler = false;
   let focusTargetSlideEl: HTMLElement | undefined;
   let visibilityChangedTimestamp = new Date().getTime();
@@ -281,6 +298,12 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
   function onEnterOrSpaceKey(e: KeyboardEvent): void {
     if (e.keyCode !== 13 && e.keyCode !== 32) return;
     const params = getParams();
+    if (autoplayToggleEl && e.target === autoplayToggleEl) {
+      // Space would scroll the page otherwise
+      e.preventDefault();
+      autoplayToggleEl.click();
+      return;
+    }
     const paginationParams = swiper.params.pagination as { bulletClass?: string } | undefined;
     const targetEl = e.target as HTMLElement;
     if (
@@ -342,6 +365,15 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
         makeElFocusable(nextEl);
       }
     }
+  }
+
+  function updateAutoplayToggle(): void {
+    if (!autoplayToggleEl || swiper.destroyed || !swiper.autoplay) return;
+    const params = getParams();
+    addElLabel(
+      autoplayToggleEl,
+      swiper.autoplay.running ? params.autoplayStopMessage : params.autoplayStartMessage,
+    );
   }
 
   function hasPagination(): boolean {
@@ -582,6 +614,17 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       });
     }
 
+    // Autoplay toggle
+    autoplayToggleEl = (swiper.autoplay && swiper.autoplay.toggleEl) || null;
+    if (autoplayToggleEl) {
+      if (autoplayToggleEl.tagName !== 'BUTTON') {
+        addElRole(autoplayToggleEl, 'button');
+        makeElFocusable(autoplayToggleEl);
+        autoplayToggleEl.addEventListener('keydown', onEnterOrSpaceKey);
+      }
+      updateAutoplayToggle();
+    }
+
     // Tab focus
     document.addEventListener('visibilitychange', onVisibilityChange);
     swiper.el.addEventListener('focus', handleFocus as EventListener, true);
@@ -614,6 +657,11 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
       });
     }
 
+    if (autoplayToggleEl) {
+      autoplayToggleEl.removeEventListener('keydown', onEnterOrSpaceKey);
+      autoplayToggleEl = null;
+    }
+
     document.removeEventListener('visibilitychange', onVisibilityChange);
     // Tab focus
     if (swiper.el && typeof swiper.el !== 'string') {
@@ -642,6 +690,10 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
   on('fromEdge toEdge afterInit lock unlock', () => {
     if (!getParams().enabled) return;
     updateNavigation();
+  });
+  on('autoplayStart autoplayStop', () => {
+    if (!getParams().enabled) return;
+    updateAutoplayToggle();
   });
   on('paginationUpdate', () => {
     if (!getParams().enabled) return;
