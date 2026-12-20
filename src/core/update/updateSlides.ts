@@ -5,6 +5,7 @@ import {
   setCSSProperty,
 } from '../../shared/utils';
 import type { Swiper, SwiperSlideElement } from '../core';
+import { updateLoopOffset } from '../loop/loopOffset';
 
 export default function updateSlides(this: Swiper): void {
   const swiper = this;
@@ -371,6 +372,13 @@ export default function updateSlides(this: Swiper): void {
     swiper.snapGrid = swiper.snapGrid.map((v) => v + addToSnapGrid);
     swiper.slidesGrid = swiper.slidesGrid.map((v) => v + addToSlidesGrid);
   }
+
+  // The slide grid can be rounded even though the CSS margins are fractional.
+  swiper.loopOffsetDistance =
+    params.loop && (offsetAfter ?? 0) > 0 && slidesSizesGrid[0]! > 0
+      ? (slidesSizesGrid[0]! + (spaceBetween as number)) * slides.length
+      : 0;
+  updateLoopOffset(swiper, true);
 
   if (slidesLength !== previousSlidesLength) {
     swiper.emit('slidesLengthChange');

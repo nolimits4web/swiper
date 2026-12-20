@@ -179,10 +179,10 @@ export default function slideTo(
     if (!swiper.onSlideToWrapperTransitionEnd) {
       swiper.onSlideToWrapperTransitionEnd = function transitionEnd(
         this: HTMLElement,
-        e: TransitionEvent,
+        e?: TransitionEvent,
       ) {
         if (!swiper || swiper.destroyed) return;
-        if (e.target !== this) return;
+        if (e && e.target !== this) return;
         swiper.wrapperEl.removeEventListener(
           'transitionend',
           swiper.onSlideToWrapperTransitionEnd as EventListener,

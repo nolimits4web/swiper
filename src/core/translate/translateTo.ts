@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { updateLoopOffset } from '../loop/loopOffset';
 
 export default function translateTo(
   this: Swiper,
@@ -69,6 +70,7 @@ export default function translateTo(
           swiper.onTranslateToWrapperTransitionEnd = null;
           delete swiper.onTranslateToWrapperTransitionEnd;
           swiper.animating = false;
+          if (typeof swiper.loopOffsetFrame !== 'undefined') updateLoopOffset(swiper);
           if (runCallbacks) {
             swiper.emit('transitionEnd');
           }
