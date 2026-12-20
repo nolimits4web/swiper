@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { getLoopOffset } from '../loop/loopOffset';
 
 const toggleSlideClasses = (slideEl: HTMLElement, condition: boolean, className: string): void => {
   if (condition && !slideEl.classList.contains(className)) {
@@ -33,9 +34,11 @@ export default function updateSlidesProgress(
     spaceBetween = parseFloat(spaceBetween);
   }
 
+  const loopOffset = getLoopOffset(swiper, translate);
   for (let i = 0; i < slides.length; i += 1) {
     const slide = slides[i]!;
     let slideOffset = slide.swiperSlideOffset ?? 0;
+    if (i === 0) slideOffset += loopOffset;
     if (params.cssMode && params.centeredSlides) {
       slideOffset -= slides[0]!.swiperSlideOffset ?? 0;
     }

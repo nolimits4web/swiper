@@ -285,6 +285,481 @@ for (const [count, slidesPerView] of [
   );
 }
 
+console.log('\nLoop with slide offsets (happy-dom, #8308)\n');
+
+// happy-dom has no Web Animations API or layout. Record the applied translation.
+const translations = new WeakMap();
+function animate(frames, options) {
+  assert.equal(options.fill, 'both');
+  assert.deepEqual(frames[0], frames[1]);
+  translations.set(this, frames[0]);
+  return { cancel: () => translations.delete(this) };
+}
+const translation = (slide) => parseFloat(translations.get(slide)?.left) || 0;
+
+const offsetParams = {
+  width: 375,
+  slidesPerView: 1,
+  spaceBetween: 12,
+  slidesOffsetBefore: 24,
+  slidesOffsetAfter: 24,
+};
+
+function mountOffsetLoop({ count = 6, dir = 'ltr', ...params } = {}) {
+  const { el, swiper } = mountSwiper({
+    slideCount: count,
+    params: { ...offsetParams, ...params, init: false },
+  });
+  el.dir = dir;
+  Object.defineProperty(el, 'offsetWidth', { get: () => swiper.params.width });
+  for (const slide of el.querySelectorAll('.swiper-slide')) {
+    slide.animate = animate;
+    if (!params.watchSlidesProgress) continue;
+    Object.defineProperty(slide, 'offsetLeft', {
+      get() {
+        const width = parseFloat(slide.style.width);
+        const { marginLeft, marginRight } = slide.style;
+        const gap = parseFloat(dir === 'rtl' ? marginLeft : marginRight) || 0;
+        const x = Array.from(slide.parentNode.children).indexOf(slide) * (width + gap);
+        // In RTL a declared right: 0 takes precedence over left.
+        if (dir === 'rtl') {
+          const right = parseFloat(translations.get(slide)?.right) || 0;
+          return Math.round(swiper.size - width - x - right);
+        }
+        return Math.round(x + translation(slide));
+      },
+    });
+  }
+  swiper.init();
+  return swiper;
+}
+
+function checkOffset(label, options, run) {
+  return check(label, async () => {
+    const swiper = mountOffsetLoop(options);
+    const { el } = swiper;
+    try {
+      await run(swiper);
+    } finally {
+      if (!swiper.destroyed) swiper.destroy();
+      el.remove();
+    }
+  });
+}
+
+const nextFrame = () => new Promise(requestAnimationFrame);
+const lockDuringTransition = { preventInteractionOnTransition: true };
+
+function advance(swiper, steps) {
+  for (let i = 0; i < steps; i += 1) swiper.slideNext();
+}
+
+function resize(swiper, width, params = {}) {
+  Object.assign(swiper.params, params, { width });
+  swiper.emit('resize');
+}
+
+function endTransition(swiper) {
+  assert.equal(swiper.animating, true);
+  swiper.wrapperEl.dispatchEvent(new win.Event('transitionend'));
+  assert.equal(swiper.animating, false);
+}
+
+function tap(slide, x) {
+  pointer(slide, 'pointerdown', x);
+  pointer(slide, 'pointerup', x);
+}
+
+function assertVisible(swiper, ...numbers) {
+  const visible = swiper.visibleSlides.map((slide) => slide.textContent).sort();
+  assert.deepEqual(
+    visible,
+    numbers.map((n) => `Slide ${n}`),
+  );
+}
+
+function assertOffsetView(swiper, translate = swiper.translate, realIndex = swiper.realIndex) {
+  const { slides, slidesSizesGrid, size } = swiper;
+  const visible = slides
+    .map((slide, i) => {
+      const width = slidesSizesGrid[i];
+      const x = i * (width + offsetParams.spaceBetween) + translate + translation(slide);
+      return [slide.textContent, x, width];
+    })
+    .filter(([, x, width]) => x + width > 0 && x < size)
+    .sort((a, b) => a[1] - b[1]);
+  const label = (i) => `Slide ${((i + slides.length) % slides.length) + 1}`;
+  const width = size - 48;
+  assert.deepEqual(visible, [
+    [label(realIndex - 1), 12 - width, width],
+    [label(realIndex), 24, width],
+    [label(realIndex + 1), size - 12, width],
+  ]);
+}
+
+for (const count of [6, 4, 3]) {
+  await checkOffset(`${count} slides: both offsets stay filled`, { count }, (swiper) => {
+    assert.equal(swiper.realIndex, 0);
+    assertOffsetView(swiper);
+    for (const method of ['slideNext', 'slidePrev']) {
+      for (let i = 1; i <= count; i += 1) {
+        swiper[method]();
+        assert.equal(swiper.realIndex, method === 'slideNext' ? i % count : count - i);
+        assertOffsetView(swiper);
+      }
+    }
+  });
+}
+
+await checkOffset('slide 4 has the same neighbors in both directions', { speed: 300 }, (swiper) => {
+  const expected = [1, 2, 3, 4, 5, 0, 5, 4, 3];
+  for (const [i, index] of expected.entries()) {
+    const moved = i < 6 ? swiper.slideNext() : swiper.slidePrev();
+    assert.equal(moved, true);
+    endTransition(swiper);
+    assert.equal(swiper.realIndex, index);
+    assertOffsetView(swiper);
+  }
+});
+
+await checkOffset(
+  'vertical loop shows the next slide below',
+  { height: 375, direction: 'vertical' },
+  (swiper) => {
+    advance(swiper, 3);
+    assert.equal(translations.get(swiper.slides[0]).top, '2034px');
+  },
+);
+
+await checkOffset('resize keeps both neighbors before and after paint', {}, async (swiper) => {
+  advance(swiper, 3);
+  for (const width of [812, 375]) {
+    resize(swiper, width);
+    assert.equal(swiper.size, width);
+    assert.equal(swiper.realIndex, 3);
+    assertOffsetView(swiper);
+    await nextFrame();
+    assertOffsetView(swiper);
+  }
+});
+
+await checkOffset('restoring offsets on resize restores the next slide', {}, (swiper) => {
+  advance(swiper, 3);
+  resize(swiper, 812, { slidesOffsetBefore: 0, slidesOffsetAfter: 0 });
+  resize(swiper, 375, offsetParams);
+  assertOffsetView(swiper);
+});
+
+await checkOffset('resize keeps the locked target', lockDuringTransition, async (swiper) => {
+  advance(swiper, 2);
+  swiper.slideNext(300);
+  await nextFrame();
+  assert.equal(swiper.animating, true);
+  assert.equal(swiper.slideTo(1, 0), false);
+  resize(swiper, 812);
+  assert.equal(swiper.realIndex, 3);
+  assertOffsetView(swiper);
+});
+
+await checkOffset(
+  'resize at transition start releases the lock',
+  lockDuringTransition,
+  async (swiper) => {
+    swiper.once('beforeTransitionStart', () => resize(swiper, 812));
+    swiper.slideNext(300);
+    await Promise.resolve();
+    assert.equal(swiper.animating, false);
+    assertOffsetView(swiper);
+    assert.equal(swiper.slideNext(), true);
+    assert.equal(swiper.realIndex, 2);
+  },
+);
+
+await checkOffset('same-width resize preserves slideNextTransitionEnd', {}, (swiper) => {
+  let ends = 0;
+  swiper.on('slideNextTransitionEnd', () => {
+    ends += 1;
+  });
+  swiper.wrapperEl.addEventListener('transitionend', () => swiper.emit('resize'), { once: true });
+  swiper.slideNext(300);
+  endTransition(swiper);
+  assert.equal(ends, 1);
+});
+
+await checkOffset('resize after a reorder keeps the target active', {}, (swiper) => {
+  advance(swiper, 2);
+  swiper.slideNext(300);
+  swiper.loopFix({ direction: 'next', slideTo: false });
+  resize(swiper, 812);
+  assert.equal(swiper.realIndex, 3);
+  assert.equal(swiper.slides[swiper.activeIndex].textContent, 'Slide 4');
+  assert.equal(swiper.el.querySelector('.swiper-slide-active').textContent, 'Slide 4');
+  assertOffsetView(swiper);
+  swiper.slideNext();
+  assert.equal(swiper.realIndex, 4);
+});
+
+await checkOffset(
+  'reversing after resize emits slidePrevTransitionEnd',
+  lockDuringTransition,
+  (swiper) => {
+    const events = [];
+    swiper.on('slidePrevTransitionEnd', () => events.push('prev'));
+    swiper.on('slideNextTransitionEnd', () => events.push('next'));
+    swiper.slideNext(300, false);
+    resize(swiper, 812);
+    swiper.slidePrev(300);
+    endTransition(swiper);
+    assert.deepEqual(events, ['prev']);
+  },
+);
+
+await checkOffset('resize preserves a locked translateTo', lockDuringTransition, (swiper) => {
+  const target = swiper.maxTranslate();
+  swiper.translateTo(target, 300);
+  resize(swiper, 812);
+  assert.equal(swiper.animating, true);
+  assert.equal(swiper.translate, target);
+  endTransition(swiper);
+  assert.equal(swiper.slideNext(), true);
+});
+
+await checkOffset(
+  'resize restores direction locks before callbacks',
+  {
+    ...lockDuringTransition,
+    allowSlidePrev: false,
+  },
+  (swiper) => {
+    let allowed;
+    let nativeEnds = 0;
+    swiper.wrapperEl.addEventListener('transitionend', () => {
+      nativeEnds += 1;
+    });
+    swiper.on('slideNextTransitionEnd', () => {
+      allowed = swiper.allowSlidePrev;
+      swiper.slidePrev(0);
+    });
+    swiper.slideNext(300);
+    resize(swiper, 812);
+    assert.equal(allowed, false);
+    assert.equal(nativeEnds, 0);
+    assert.equal(swiper.realIndex, 1);
+  },
+);
+
+await checkOffset('resize respects allowSlidePrev', { allowSlidePrev: false }, (swiper) => {
+  swiper.slideNext();
+  swiper.once('slideChange', () => swiper.slidePrev(0));
+  resize(swiper, 812);
+  assert.equal(swiper.realIndex, 1);
+});
+
+await checkOffset(
+  'resize updates visibility even when progress is unchanged',
+  {
+    watchSlidesProgress: true,
+    slidesOffsetAfter: 51,
+    spaceBetween: '5%',
+  },
+  (swiper) => {
+    swiper.slideNext(300);
+    assert.equal(swiper.visibleSlides.length, 3);
+    resize(swiper, 675);
+    assert.equal(swiper.visibleSlides.length, 2);
+  },
+);
+
+await checkOffset('offsets larger than the container do not wrap', { width: 20 }, (swiper) => {
+  swiper.setTranslate(24);
+  assert.equal(translation(swiper.slides[0]), 0);
+});
+
+await checkOffset(
+  'fractional gaps keep the active slide fully visible',
+  {
+    slidesOffsetBefore: 0,
+    slidesOffsetAfter: 40,
+    spaceBetween: '5%',
+    watchSlidesProgress: true,
+  },
+  (swiper) => {
+    advance(swiper, 5);
+    assert.equal(swiper.el.querySelector('.swiper-slide-fully-visible')?.textContent, 'Slide 6');
+  },
+);
+
+for (const [label, params, expected] of [
+  ['fractional gaps with roundLengths', { spaceBetween: 0.5, roundLengths: true }, 6 * 327.5],
+  ['zero offset from a function', { spaceBetween: -2, slidesOffsetAfter: () => 0 }, 0],
+]) {
+  await checkOffset(`last snap: ${label}`, params, (swiper) => {
+    swiper.slideTo(5);
+    assert.equal(translation(swiper.slides[0]), expected);
+  });
+}
+
+for (const params of [
+  { virtualTranslate: true },
+  { slidesPerGroup: 3 },
+  { slidesOffsetAfter: 12 },
+]) {
+  await checkOffset(`no shift with ${Object.keys(params)[0]}`, params, (swiper) => {
+    advance(swiper, 3);
+    assert.equal(translation(swiper.slides[0]), 0);
+  });
+}
+
+for (const [options, index, x] of [
+  [{ count: 4, slidesOffsetBefore: 180, slidesOffsetAfter: 36 }, 3, 351],
+  [{ speed: 300, slidesOffsetBefore: 0, slidesOffsetAfter: 210 }, 4, 354],
+]) {
+  const params = { ...options, allowSlidePrev: false, slideToClickedSlide: true };
+  const label = `tap moves forward with offsets ${params.slidesOffsetBefore}/${params.slidesOffsetAfter}`;
+  await checkOffset(label, params, (swiper) => {
+    swiper.slideTo(index, 0);
+    const target = swiper.slides[0];
+    assert.equal(swiper.translate + translation(target), x);
+    const events = [];
+    swiper.on('slideNextTransitionStart', () => events.push('next'));
+    tap(target, x + 6);
+    assert.deepEqual(events, ['next']);
+    if (params.speed) endTransition(swiper);
+    assert.equal(swiper.slides[swiper.activeIndex].textContent, target.textContent);
+  });
+}
+
+await checkOffset(
+  'a wider offset reveals the next slide at the same snap',
+  { slidesOffsetAfter: 12 },
+  (swiper) => {
+    advance(swiper, 3);
+    const snap = swiper.translate;
+    resize(swiper, 387, { slidesOffsetAfter: 24 });
+    assert.equal(swiper.translate, snap);
+    assertOffsetView(swiper);
+  },
+);
+
+for (const dir of ['ltr', 'rtl']) {
+  const params = { dir, watchSlidesProgress: true };
+  await checkOffset(`${dir}: visibleSlides follows loop reorders`, params, (swiper) => {
+    advance(swiper, 3);
+    assert.equal(translations.get(swiper.slides[0])[dir === 'rtl' ? 'right' : 'left'], '2034px');
+    swiper.updateSlidesOffset();
+    swiper.updateProgress();
+    assertVisible(swiper, 3, 4, 5);
+
+    swiper.slideNext();
+    assert.equal(swiper.realIndex, 4);
+    assertVisible(swiper, 4, 5, 6);
+
+    swiper.loopFix({ direction: 'next', slideTo: false });
+    assertVisible(swiper, 1, 5, 6);
+  });
+}
+
+await checkOffset('tap the next slide in the offset', { slideToClickedSlide: true }, (swiper) => {
+  advance(swiper, 3);
+  tap(swiper.el.querySelector('.swiper-slide-next'), 369);
+  assert.equal(swiper.realIndex, 4);
+  assertOffsetView(swiper);
+});
+
+for (const [steps, speed, before, after] of [
+  [3, 0, [3, 4, 5], [3, 4, 5]],
+  [5, 0, [1, 5, 6], [5, 6]],
+  [5, 300, [1, 5, 6], [5, 6]],
+]) {
+  await checkOffset(
+    `loopDestroy after ${steps} moves at ${speed}ms`,
+    {
+      ...lockDuringTransition,
+      watchSlidesProgress: true,
+    },
+    (swiper) => {
+      advance(swiper, steps - 1);
+      swiper.slideNext(speed);
+      assertVisible(swiper, ...before);
+      swiper.loopDestroy();
+      if (speed) endTransition(swiper);
+      assertVisible(swiper, ...after);
+    },
+  );
+}
+
+await checkOffset('destroy preserves author styles', {}, (swiper) => {
+  const first = swiper.slides.find((slide) => slide.textContent === 'Slide 1');
+  first.style.translate = '0px 3px';
+  advance(swiper, 5);
+  assert.equal(translation(first), 2034);
+  assert.equal(first.style.translate, '0px 3px');
+  swiper.destroy(false, false);
+  assert.equal(translation(first), 0);
+  assert.equal(first.style.translate, '0px 3px');
+});
+
+await checkOffset('Controller jumps show both neighbors immediately', {}, (swiper) => {
+  const target = mountOffsetLoop();
+  swiper.controller.control = target;
+  swiper.slideTo(0);
+  swiper.slideTo(5);
+  assert.equal(target.activeIndex, 5);
+  assert.equal(target.realIndex, swiper.realIndex);
+  assertOffsetView(target);
+  target.el.remove();
+  target.destroy();
+});
+
+await checkOffset('a jump waits for the starting slide to leave the view', {}, async (swiper) => {
+  swiper.slideTo(0, 0);
+  const first = swiper.slides[0];
+  let current = swiper.translate;
+  swiper.getTranslate = () => current;
+  swiper.wrapperEl.getAnimations = () => [
+    { transitionProperty: 'transform', playState: 'running' },
+  ];
+  swiper.slideTo(5, 300);
+  await nextFrame();
+  assert.equal(translation(first), 0);
+  current = -350;
+  await nextFrame();
+  assert.equal(translation(first), 2034);
+  endTransition(swiper);
+  assertOffsetView(swiper);
+  current = swiper.translate;
+  swiper.slideTo(0, 300);
+  await nextFrame();
+  assert.equal(translation(first), 2034);
+  current += 30;
+  await nextFrame();
+  assert.equal(translation(first), 0);
+  endTransition(swiper);
+});
+
+for (const runCallbacks of [true, false]) {
+  await checkOffset(`translateTo at the last snap, callbacks=${runCallbacks}`, {}, (swiper) => {
+    swiper.slideTo(0);
+    swiper.translateTo(swiper.maxTranslate(), 300, runCallbacks);
+    endTransition(swiper);
+    swiper.updateActiveIndex();
+    assertOffsetView(swiper);
+  });
+}
+
+for (const method of ['slideNext', 'slidePrev']) {
+  await checkOffset(`3 slides: ${method} keeps neighbors at start`, { count: 3 }, (swiper) => {
+    const index = swiper.realIndex;
+    assert.equal(swiper[method](300), true);
+    assert.equal(swiper.animating, true);
+    const current = swiper.slides.findIndex((slide) => slide.textContent === 'Slide 1');
+    assertOffsetView(swiper, 24 - current * 339, index);
+    endTransition(swiper);
+    assert.equal(swiper.realIndex, method === 'slideNext' ? 1 : 2);
+    assertOffsetView(swiper);
+  });
+}
+
 console.log(`\nTests: ${passed} passed, ${failed} failed\n`);
 if (failed > 0) {
   process.exit(1);

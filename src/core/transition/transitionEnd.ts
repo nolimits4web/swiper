@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { updateLoopOffset } from '../loop/loopOffset';
 import transitionEmit from './transitionEmit';
 
 export default function transitionEnd(
@@ -11,6 +12,7 @@ export default function transitionEnd(
   swiper.animating = false;
   if (params.cssMode) return;
   swiper.setTransition(0);
+  if (typeof swiper.loopOffsetFrame !== 'undefined') updateLoopOffset(swiper);
 
   transitionEmit({ swiper, runCallbacks, direction, step: 'End' });
 }

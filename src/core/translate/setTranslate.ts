@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { updateLoopOffset } from '../loop/loopOffset';
 
 export default function setTranslate(
   this: Swiper,
@@ -48,5 +49,6 @@ export default function setTranslate(
     swiper.updateProgress(translate);
   }
 
+  updateLoopOffset(swiper, true);
   swiper.emit('setTranslate', swiper.translate, byController);
 }

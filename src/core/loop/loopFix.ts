@@ -1,5 +1,6 @@
 import { showWarning } from '../../shared/utils';
 import type { Swiper } from '../core';
+import { resetLoopOffset, updateLoopOffset } from './loopOffset';
 
 // Grid module tags slide elements with their column index at layout time
 // (see src/modules/grid/grid.ts → updateSlide); loop also stamps a
@@ -249,6 +250,9 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
   }
 
   swiper.recalcSlides();
+  // Measure reordered slides without the shift: offsetLeft rounds fractional pixels.
+  const movedOffsetSlide = swiper.loopOffsetSlide && swiper.loopOffsetSlide.el !== swiper.slides[0];
+  if (movedOffsetSlide) resetLoopOffset(swiper);
   if (params.slidesPerView === 'auto') {
     swiper.updateSlides();
   } else if (
@@ -315,6 +319,13 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
 
   swiper.allowSlidePrev = allowSlidePrev;
   swiper.allowSlideNext = allowSlideNext;
+
+  if (movedOffsetSlide && !swiper.loopOffsetSlide) {
+    updateLoopOffset(swiper);
+    if (params.watchSlidesProgress) {
+      swiper.updateSlidesProgress(swiper.rtlTranslate ? -swiper.translate : swiper.translate);
+    }
+  }
 
   const controlled = swiper.controller?.control;
   if (controlled && !byController) {

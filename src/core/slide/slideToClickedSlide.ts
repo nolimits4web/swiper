@@ -18,6 +18,19 @@ export default function slideToClickedSlide(this: Swiper): void {
   const isGrid = swiper.grid && swiper.params.grid && swiper.params.grid.rows! > 1;
   if (params.loop) {
     if (swiper.animating) return;
+    if (clickedSlide === swiper.loopOffsetSlide?.el) {
+      if (!swiper.allowSlideNext) return;
+      // The first DOM slide is displayed past the last one, possibly several slides ahead.
+      swiper.loopFix({
+        direction: 'next',
+        activeSlideIndex: swiper.slides.length - 1,
+        setTranslate: false,
+        slideRealIndex: swiper.realIndex,
+      });
+      swiper._clientLeft = swiper.wrapperEl.clientLeft;
+      swiper.slideTo(swiper.getSlideIndex(clickedSlide));
+      return;
+    }
     realIndex = parseInt(clickedSlide.getAttribute('data-swiper-slide-index')!, 10);
     if (params.centeredSlides) {
       swiper.slideToLoop(realIndex);

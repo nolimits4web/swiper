@@ -206,6 +206,9 @@ export interface Swiper {
    * !INTERNAL
    */
   loopedSlides: number | null;
+  loopOffsetDistance?: number;
+  loopOffsetFrame?: number;
+  loopOffsetSlide?: { el: HTMLElement; offset: number; horizontal: boolean; animation: Animation };
 
   // Sizes
   size: number;
@@ -369,7 +372,7 @@ export interface Swiper {
 
   // Internal one-shot helpers attached at runtime; `this` is bound to the wrapper element
   // when these fire as 'transitionend' listeners on swiper.wrapperEl.
-  onSlideToWrapperTransitionEnd?: ((this: HTMLElement, e: TransitionEvent) => void) | null;
+  onSlideToWrapperTransitionEnd?: ((this: HTMLElement, e?: TransitionEvent) => void) | null;
   onTranslateToWrapperTransitionEnd?: ((this: HTMLElement, e: TransitionEvent) => void) | null;
   _clientLeft?: number;
   // The container's content box along the slider when updateSize() last measured it.

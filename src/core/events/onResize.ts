@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { getLoopOffset, supportsLoopOffset } from '../loop/loopOffset';
 
 export default function onResize(this: Swiper): void {
   const swiper = this;
@@ -19,6 +20,8 @@ export default function onResize(this: Swiper): void {
     });
   }
 
+  const hadLoopOffset = !!swiper.loopOffsetSlide;
+
   // Breakpoints
   if (params.breakpoints) {
     swiper.setBreakpoint();
@@ -38,6 +41,9 @@ export default function onResize(this: Swiper): void {
 
   swiper.updateSlidesClasses();
   const isVirtualLoop = isVirtual && params.loop;
+  const needsLoopResize =
+    (hadLoopOffset && supportsLoopOffset(swiper)) ||
+    (swiper.loopOffsetDistance && getLoopOffset(swiper, swiper.maxTranslate()));
   if (
     (params.slidesPerView === 'auto' || (params.slidesPerView as number) > 1) &&
     swiper.isEnd &&
@@ -49,7 +55,7 @@ export default function onResize(this: Swiper): void {
     swiper.slideTo(slidesLength - 1, 0, false, true);
   } else {
     if (swiper.params.loop && !isVirtual) {
-      swiper.slideToLoop(swiper.realIndex, 0, false, true);
+      if (!needsLoopResize) swiper.slideToLoop(swiper.realIndex, 0, false, true);
     } else {
       swiper.slideTo(swiper.activeIndex, 0, false, true);
     }
@@ -76,4 +82,39 @@ export default function onResize(this: Swiper): void {
   if (swiper.params.watchOverflow && snapGrid !== swiper.snapGrid) {
     swiper.checkOverflow();
   }
+
+  if (!needsLoopResize || swiper.destroyed) return;
+
+  // A resize from a slide start callback precedes registration of the transitionend handler.
+  if (!swiper.animating && parseFloat(wrapperEl.style.transitionDuration)) {
+    queueMicrotask(() => resizeLoop(swiper));
+  } else {
+    resizeLoop(swiper);
+  }
+}
+
+function resizeLoop(swiper: Swiper): void {
+  if (swiper.destroyed || !supportsLoopOffset(swiper)) return;
+  const index = swiper.getSlideIndexByData(swiper.realIndex);
+  if (!swiper.animating || !swiper.onSlideToWrapperTransitionEnd) {
+    swiper.slideTo(index, 0, false, true);
+    return;
+  }
+
+  const target = -swiper.snapGrid[Math.min(index, swiper.snapGrid.length - 1)]!;
+  if (target === (swiper.rtlTranslate ? -swiper.translate : swiper.translate)) {
+    // Keep previousIndex intact for the pending slideChangeTransitionEnd.
+    swiper.updateProgress(target);
+    return;
+  }
+
+  // Replacing the transform cancels the native transitionend.
+  swiper.setTransition(0);
+  swiper.updateProgress(target);
+  swiper.setTranslate(target);
+  if (!swiper.destroyed && index !== swiper.activeIndex) {
+    swiper.updateActiveIndex(index);
+    swiper.updateSlidesClasses();
+  }
+  if (!swiper.destroyed) swiper.onSlideToWrapperTransitionEnd?.call(swiper.wrapperEl);
 }
