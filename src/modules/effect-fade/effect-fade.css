@@ -11,6 +11,9 @@
       pointer-events: none;
     }
   }
+  &.swiper-vertical > .swiper-wrapper {
+    overflow-anchor: none;
+  }
   .swiper-slide-active {
     pointer-events: auto;
     & .swiper-slide-active {
