@@ -23,7 +23,8 @@ export default function setTranslate(
   }
 
   swiper.previousTranslate = swiper.translate;
-  swiper.translate = swiper.isHorizontal() ? x : y;
+  // NaN while the container is hidden and has no size yet; kept, it would end up in slide offsets
+  swiper.translate = (swiper.isHorizontal() ? x : y) || 0;
 
   if (params.cssMode) {
     wrapperEl[swiper.isHorizontal() ? 'scrollLeft' : 'scrollTop'] = swiper.isHorizontal() ? -x : -y;
