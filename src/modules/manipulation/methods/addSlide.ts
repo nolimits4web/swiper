@@ -1,4 +1,5 @@
 import type { Swiper } from '../../../core/core';
+import { setInnerHTML } from '../../../shared/utils';
 
 type SlideInput = HTMLElement | string | Array<HTMLElement | string>;
 
@@ -20,7 +21,20 @@ export default function addSlide(this: Swiper, index: number, slides: SlideInput
     swiper.appendSlide(slides);
     return;
   }
-  let newActiveIndex = activeIndexBuffer > index ? activeIndexBuffer + 1 : activeIndexBuffer;
+
+  // parse the strings before detaching any slide, because parsing can throw (Trusted Types)
+  const newSlides: HTMLElement[] = [];
+  (Array.isArray(slides) ? slides : [slides]).forEach((slide) => {
+    let slideEl = slide;
+    if (typeof slideEl === 'string') {
+      const tempDOM = document.createElement('div');
+      setInnerHTML(tempDOM, slideEl);
+      slideEl = tempDOM.children[0] as HTMLElement;
+    }
+    if (slideEl) newSlides.push(slideEl);
+  });
+  const newActiveIndex =
+    activeIndexBuffer > index ? activeIndexBuffer + newSlides.length : activeIndexBuffer;
 
   const slidesBuffer: HTMLElement[] = [];
   for (let i = baseLength - 1; i >= index; i -= 1) {
@@ -30,16 +44,7 @@ export default function addSlide(this: Swiper, index: number, slides: SlideInput
     slidesBuffer.unshift(currentSlide);
   }
 
-  if (Array.isArray(slides)) {
-    for (let i = 0; i < slides.length; i += 1) {
-      const slide = slides[i];
-      if (slide) slidesEl.append(slide);
-    }
-    newActiveIndex =
-      activeIndexBuffer > index ? activeIndexBuffer + slides.length : activeIndexBuffer;
-  } else {
-    slidesEl.append(slides);
-  }
+  newSlides.forEach((slide) => slidesEl.append(slide));
 
   for (let i = 0; i < slidesBuffer.length; i += 1) {
     slidesEl.append(slidesBuffer[i]!);
