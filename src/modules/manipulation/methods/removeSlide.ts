@@ -12,11 +12,12 @@ export default function removeSlide(this: Swiper, slidesIndexes: number | number
   let newActiveIndex = activeIndexBuffer;
 
   if (Array.isArray(slidesIndexes)) {
-    for (let i = 0; i < slidesIndexes.length; i += 1) {
-      const indexToRemove = slidesIndexes[i]!;
+    // the indexes are those from before the removal, so compare them with the active index from
+    // before it too, and count a repeated index once
+    new Set(slidesIndexes).forEach((indexToRemove) => {
       if (swiper.slides[indexToRemove]) swiper.slides[indexToRemove]!.remove();
-      if (indexToRemove < newActiveIndex) newActiveIndex -= 1;
-    }
+      if (indexToRemove < activeIndexBuffer) newActiveIndex -= 1;
+    });
     newActiveIndex = Math.max(newActiveIndex, 0);
   } else {
     const indexToRemove = slidesIndexes;
