@@ -48,6 +48,8 @@ declare module '../../core/core' {
 // the annotation read undefined; the runtime treats that as "skip".
 interface ParallaxSlide extends HTMLElement {
   progress?: number;
+  // Set by the Grid module
+  column?: number;
 }
 
 const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
@@ -116,8 +118,40 @@ const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
     el.style.transform = transform;
   };
 
+  // Slides of a group move together, so with slidesPerGroup the progress of a slide is the
+  // distance (in groups) from the slider position to the group of the slide
+  const getGroupProgress = (slideEl: ParallaxSlide, slideIndex: number): number => {
+    const { params, progress, snapGrid, slidesGrid, virtual } = swiper;
+    const lastSnapIndex = snapGrid.length - 1;
+    const lastSnap = snapGrid[lastSnapIndex]!;
+
+    // Index of the slide in slidesGrid
+    let index = slideIndex;
+    if (params.grid && params.grid.rows! > 1) {
+      index = slideEl.column ?? slideIndex;
+    } else if (params.virtual?.enabled && virtual) {
+      index += virtual.from + (params.loop ? (virtual.slidesBefore ?? 0) : 0);
+    }
+
+    // Slides after the last snap have no snap of their own, they are shown by the last one
+    const skip = Math.min(params.slidesPerGroupSkip!, index);
+    let group = skip + Math.floor((index - skip) / params.slidesPerGroup!);
+    if (!params.loop) group = Math.min(group, lastSnapIndex);
+    // When the last group is not full, the last snap also shows slides of the previous group
+    const lastGroup = slidesGrid[index]! >= lastSnap - 1 ? Math.max(group, lastSnapIndex) : group;
+
+    // Slider position in groups, steps between snaps can be different
+    const position = snapGrid[0]! + progress * (lastSnap - snapGrid[0]!);
+    let snapIndex = 0;
+    while (snapIndex < lastSnapIndex - 1 && position >= snapGrid[snapIndex + 1]!) snapIndex += 1;
+    const snap = snapGrid[snapIndex]!;
+    const activeGroup = snapIndex + ((position - snap) / (snapGrid[snapIndex + 1]! - snap) || 0);
+
+    return activeGroup - Math.min(Math.max(activeGroup, group), lastGroup);
+  };
+
   const setTranslate = (): void => {
-    const { el, slides, progress, snapGrid } = swiper;
+    const { el, slides, progress, params } = swiper;
     const elements = elementChildren(el, elementsSelector);
     if (swiper.isElement) {
       elements.push(...elementChildren(swiper.hostEl, elementsSelector));
@@ -128,9 +162,8 @@ const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
 
     slides.forEach((slideEl, slideIndex) => {
       let slideProgress = (slideEl as ParallaxSlide).progress ?? 0;
-      const slidesPerGroup = swiper.params.slidesPerGroup ?? 1;
-      if (slidesPerGroup > 1 && swiper.params.slidesPerView !== 'auto') {
-        slideProgress += Math.ceil(slideIndex / 2) - progress * (snapGrid.length - 1);
+      if (params.slidesPerGroup! > 1 && params.slidesPerView !== 'auto') {
+        slideProgress = getGroupProgress(slideEl, slideIndex);
       }
       slideProgress = Math.min(Math.max(slideProgress, -1), 1);
       slideEl
