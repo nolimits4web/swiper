@@ -856,7 +856,7 @@ await check('continuous ResizeObserver resize is handled on every frame', async 
 // slidesPerView: 'auto' + slidesPerGroupAuto: slidePrev pages back so the slide right before the
 // active one ends up fully in view, without overshooting it (#8235) and without getting stuck
 // when that slide is wider than the viewport. 300px viewport throughout.
-async function slidePrevSequence({ widths, start, steps, loop = false }) {
+async function slidePrevSequence({ widths, start, steps, loop = false, params }) {
   const host = doc.createElement('div');
   host.innerHTML = `
     <div class="swiper">
@@ -873,6 +873,7 @@ async function slidePrevSequence({ widths, start, steps, loop = false }) {
     width: 300,
     height: 100,
     speed: 0,
+    ...params,
   });
   const index = () => (loop ? swiper.realIndex : swiper.activeIndex);
   try {
@@ -909,6 +910,41 @@ await check('slidesPerGroupAuto: slidePrev pages evenly in loop mode', async () 
     loop: true,
   });
   assert.deepEqual(sequence, [4, 2, 0, 6, 4]);
+});
+
+// Regression: https://github.com/nolimits4web/swiper/issues/8101 - with slidesPerView: 'auto'
+// loopFix() rebuilds the slide grids, but slidePrev() looked the translate up in the ones from before
+// it. With slides of different widths it was not there, so slidePrev() went to the first slide in the
+// wrapper and skipped the ones in between.
+await check('loop with mixed slide widths: slidePrev moves one slide at a time', async () => {
+  const sequence = await slidePrevSequence({
+    widths: [150, 300, 110, 300, 200, 300, 230],
+    start: 2, // slide 0: the loop puts the last two before it
+    steps: 8,
+    loop: true,
+    params: { slidesPerGroupAuto: false, centeredSlides: true },
+  });
+  assert.deepEqual(sequence, [0, 6, 5, 4, 3, 2, 1, 0, 6]);
+});
+
+// When loopFix() has no slides to move, the translate still belongs to the grids from before it, and
+// those can differ from the new ones: here the active slide is wider, so every step resizes slides.
+await check('loop with a wider active slide: slidePrev moves one slide at a time', async () => {
+  const sequence = await slidePrevSequence({
+    widths: Array(8).fill(100),
+    start: 4, // slide 0: the loop puts the last four before it
+    steps: 9,
+    loop: true,
+    params: {
+      slidesPerGroupAuto: false,
+      centeredSlides: true,
+      on: {
+        slideChange: ({ slides, activeIndex }) =>
+          slides.forEach((slide, i) => (slide.style.width = i === activeIndex ? '200px' : '100px')),
+      },
+    },
+  });
+  assert.deepEqual(sequence, [0, 7, 6, 5, 4, 3, 2, 1, 0, 7]);
 });
 
 // Regression: https://github.com/nolimits4web/swiper/issues/8036 - autoplay start() and stop()
