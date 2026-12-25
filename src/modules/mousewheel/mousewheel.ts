@@ -176,6 +176,16 @@ const Mousewheel: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     return swiper.params.mousewheel as MousewheelParamsRuntime;
   }
 
+  // Whether scrolling past the first/last slide continues from the other end. Rewind leaves the
+  // edges alone in free mode (no slide change there), with `releaseOnEdges`, and when all slides
+  // are in view.
+  function wrapsAround(): boolean {
+    const { loop, rewind, freeMode } = swiper.params;
+    if (loop) return true;
+    if (!rewind || freeMode?.enabled || getParams().releaseOnEdges) return false;
+    return !(swiper.isBeginning && swiper.isEnd);
+  }
+
   function normalize(e: WheelEvent): NormalizedWheel {
     // Reasonable defaults
     const PIXEL_STEP = 10;
@@ -283,11 +293,11 @@ const Mousewheel: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       return true;
     }
     if (newEvent.direction < 0) {
-      if ((!swiper.isEnd || swiper.params.loop) && !swiper.animating) {
+      if ((!swiper.isEnd || wrapsAround()) && !swiper.animating) {
         swiper.slideNext();
         emit('scroll', newEvent.raw);
       }
-    } else if ((!swiper.isBeginning || swiper.params.loop) && !swiper.animating) {
+    } else if ((!swiper.isBeginning || wrapsAround()) && !swiper.animating) {
       swiper.slidePrev();
       emit('scroll', newEvent.raw);
     }
@@ -356,14 +366,14 @@ const Mousewheel: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     if (positions >= swiper.minTranslate()) positions = swiper.minTranslate();
     if (positions <= swiper.maxTranslate()) positions = swiper.maxTranslate();
 
-    // When loop is true:
+    // When the slider wraps around (loop, rewind):
     //     the disableParentSwiper will be true.
-    // When loop is false:
+    // When it doesn't:
     //     if the scroll positions is not on edge,
     //     then the disableParentSwiper will be true.
     //     if the scroll on edge positions,
     //     then the disableParentSwiper will be false.
-    disableParentSwiper = swiper.params.loop
+    disableParentSwiper = wrapsAround()
       ? true
       : !(positions === swiper.minTranslate() || positions === swiper.maxTranslate());
 
