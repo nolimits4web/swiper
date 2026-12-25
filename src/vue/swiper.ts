@@ -215,7 +215,10 @@ const Swiper = defineComponent({
     rewind: { type: Boolean, default: undefined },
     allowSlidePrev: { type: Boolean, default: undefined },
     allowSlideNext: { type: Boolean, default: undefined },
-    swipeHandler: { type: Boolean, default: undefined },
+    swipeHandler: {
+      type: [Boolean, String, Object] as PropType<boolean | SwiperOptions['swipeHandler']>,
+      default: undefined,
+    },
     noSwiping: { type: Boolean, default: undefined },
     noSwipingClass: { type: String, default: undefined },
     noSwipingSelector: { type: String, default: undefined },

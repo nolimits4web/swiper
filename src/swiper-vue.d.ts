@@ -79,14 +79,14 @@ declare const Swiper: DefineComponent<
       type: StringConstructor;
       default: undefined;
     };
-    width: { type: NumberConstructor; default: undefined };
-    height: { type: NumberConstructor; default: undefined };
+    width: { type: PropType<SwiperOptions['width']>; default: undefined };
+    height: { type: PropType<SwiperOptions['height']>; default: undefined };
     preventInteractionOnTransition: {
       type: BooleanConstructor;
       default: undefined;
     };
-    userAgent: { type: StringConstructor; default: undefined };
-    url: { type: StringConstructor; default: undefined };
+    userAgent: { type: PropType<SwiperOptions['userAgent']>; default: undefined };
+    url: { type: PropType<SwiperOptions['url']>; default: undefined };
     edgeSwipeDetection: {
       type: BooleanConstructor | StringConstructor;
       default: undefined;
@@ -277,7 +277,7 @@ declare const Swiper: DefineComponent<
       default: undefined;
     };
     swipeHandler: {
-      type: BooleanConstructor;
+      type: PropType<boolean | SwiperOptions['swipeHandler']>;
       default: undefined;
     };
     noSwiping: {
