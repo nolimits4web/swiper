@@ -43,7 +43,8 @@ export default function onResize(this: Swiper): void {
     swiper.isEnd &&
     !swiper.isBeginning &&
     !swiper.params.centeredSlides &&
-    !isVirtualLoop
+    !isVirtualLoop &&
+    !swiper._sizedBySlides
   ) {
     const slidesLength = isVirtual ? swiper.virtual.slides.length : swiper.slides.length;
     swiper.slideTo(slidesLength - 1, 0, false, true);

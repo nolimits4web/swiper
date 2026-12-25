@@ -1,6 +1,36 @@
 import { elementStyle, getComputedStyle } from '../../shared/utils';
 import type { Swiper } from '../core';
 
+// Far taller than a container that has a height or a max-height of its own.
+const PROBE_HEIGHT = 99999;
+
+function isSizedBySlides(swiper: Swiper): boolean {
+  const { params, el, wrapperEl } = swiper;
+  if (
+    !params.autoHeight ||
+    swiper.isHorizontal() ||
+    params.effect !== 'slide' ||
+    params.cssMode ||
+    params.freeMode?.enabled ||
+    params.centeredSlides ||
+    params.slidesOffsetBefore ||
+    params.slidesOffsetAfter ||
+    params.virtual?.enabled ||
+    params.grid?.rows! > 1 ||
+    String(params.spaceBetween).includes('%') ||
+    (typeof params.height !== 'undefined' && params.height !== null)
+  ) {
+    return false;
+  }
+  // Does the container grow with the wrapper? Asked with min-height, as changing the height would
+  // start a transition.
+  const { minHeight } = wrapperEl.style;
+  wrapperEl.style.minHeight = `${PROBE_HEIGHT}px`;
+  const grows = el.clientHeight > PROBE_HEIGHT / 2;
+  wrapperEl.style.minHeight = minHeight;
+  return grows;
+}
+
 function measureSize(swiper: Swiper): { width: number; height: number } | null {
   let width: number;
   let height: number;
@@ -15,7 +45,12 @@ function measureSize(swiper: Swiper): { width: number; height: number } | null {
   } else {
     height = el.clientHeight;
   }
-  if ((width === 0 && swiper.isHorizontal()) || (height === 0 && swiper.isVertical())) {
+  if (width === 0 && swiper.isHorizontal()) return null;
+  // Sized by its slides, the container has no height while the active one is still empty (an image
+  // that loads later). That is a size to work with, unless all of them are.
+  const hasSlideWithHeight = () =>
+    [...swiper.slidesEl.children].some((slideEl) => (slideEl as HTMLElement).offsetHeight > 0);
+  if (height === 0 && swiper.isVertical() && !(swiper._sizedBySlides && hasSlideWithHeight())) {
     return null;
   }
 
@@ -72,6 +107,13 @@ export function isResizePending(swiper: Swiper): boolean {
 
 export default function updateSize(this: Swiper): void {
   const swiper = this;
+  swiper._sizedBySlides = isSizedBySlides(swiper);
+  if (swiper._sizedBySlides && swiper._hasSlideHeights) {
+    swiper._hasSlideHeights = false;
+    swiper.slides.forEach((slideEl) => {
+      slideEl.style.height = '';
+    });
+  }
   const measured = measureSize(swiper);
   if (!measured) return;
   const { width, height } = measured;

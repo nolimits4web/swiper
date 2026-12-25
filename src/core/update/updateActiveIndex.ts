@@ -10,6 +10,10 @@ interface GridSlideEl extends HTMLElement {
 export function getActiveIndexByTranslate(swiper: Swiper): number {
   const { slidesGrid, params } = swiper;
   const translate = swiper.rtlTranslate ? swiper.translate : -swiper.translate;
+  // A slide without a size yet starts where the next one does: stay on it
+  if (swiper._sizedBySlides && translate === slidesGrid[swiper.activeIndex]) {
+    return swiper.activeIndex;
+  }
   let activeIndex: number | undefined;
   for (let i = 0; i < slidesGrid.length; i += 1) {
     if (typeof slidesGrid[i + 1] !== 'undefined') {

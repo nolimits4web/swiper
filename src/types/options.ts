@@ -134,6 +134,10 @@ export interface SwiperOptions {
    * Set to `true` and slider wrapper will adapt its height to the height of the currently active slide
    *
    * @default false
+   *
+   * @note With `direction: 'vertical'` it works when the container has no `height` or `max-height`
+   * of its own, and not together with `centeredSlides`, slides offsets, `cssMode`, Free Mode,
+   * Virtual Slides, Grid or effects
    */
   autoHeight?: boolean;
 

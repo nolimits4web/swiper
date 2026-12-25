@@ -17,6 +17,7 @@ export default function updateSlides(this: Swiper): void {
 
   const { wrapperEl, slidesEl, rtlTranslate: rtl, wrongRTL } = swiper;
   const isVirtual = !!(swiper.virtual && params.virtual?.enabled);
+  const sizedBySlides = !!swiper._sizedBySlides;
   const previousSlidesLength = isVirtual ? swiper.virtual.slides.length : swiper.slides.length;
   const slides = elementChildren(
     slidesEl,
@@ -116,7 +117,7 @@ export default function updateSlides(this: Swiper): void {
         (slide.style as unknown as Record<string, string>)[swiper.getDirectionLabel('width')] =
           `${slideSize}px`;
       }
-    } else if (params.slidesPerView === 'auto') {
+    } else if (params.slidesPerView === 'auto' || sizedBySlides) {
       if (shouldResetSlideSize) {
         (slide!.style as unknown as Record<string, string>)[swiper.getDirectionLabel('width')] = ``;
       }
@@ -173,6 +174,8 @@ export default function updateSlides(this: Swiper): void {
       if (slide) {
         (slide.style as unknown as Record<string, string>)[swiper.getDirectionLabel('width')] =
           `${slideSize}px`;
+        // Not a number while the container is hidden
+        if (swiper.isVertical() && slideSize >= 0) swiper._hasSlideHeights = true;
       }
     }
     if (slide) {
@@ -231,6 +234,7 @@ export default function updateSlides(this: Swiper): void {
     const shouldSnapToSlideEdge =
       params.snapToSlideEdge &&
       !params.loop &&
+      !sizedBySlides &&
       (params.slidesPerView === 'auto' || isFractionalSlidesPerView);
 
     // Calculate the last allowed snap index when snapToSlideEdge is enabled
@@ -257,6 +261,12 @@ export default function updateSlides(this: Swiper): void {
       lastAllowedSnapIndex = Math.max(slidesLength - minVisibleSlides, 0);
     }
 
+    // The container is as tall as the slides in view, so it ends with the last slide when the
+    // first of the last ones is at its top
+    const maxSnap = sizedBySlides
+      ? slidesGrid[Math.max(slidesGrid.length - Math.ceil(swiper.slidesPerViewDynamic()), 0)]!
+      : swiper.virtualSize - swiperSize;
+
     const newSlidesGrid: number[] = [];
     for (let i = 0; i < snapGrid.length; i += 1) {
       let slidesGridItem = snapGrid[i]!;
@@ -266,20 +276,17 @@ export default function updateSlides(this: Swiper): void {
         if (i <= lastAllowedSnapIndex) {
           newSlidesGrid.push(slidesGridItem);
         }
-      } else if (snapGrid[i]! <= swiper.virtualSize - swiperSize) {
+      } else if (snapGrid[i]! <= maxSnap) {
         // When snapToSlideEdge is disabled, keep snaps that fit within scrollable area
         newSlidesGrid.push(slidesGridItem);
       }
     }
     snapGrid = newSlidesGrid;
 
-    if (
-      Math.floor(swiper.virtualSize - swiperSize) - Math.floor(snapGrid[snapGrid.length - 1]!) >
-      1
-    ) {
+    if (Math.floor(maxSnap) - Math.floor(snapGrid[snapGrid.length - 1]!) > 1) {
       // Only add edge-aligned snap if snapToSlideEdge is not enabled
       if (!shouldSnapToSlideEdge) {
-        snapGrid.push(swiper.virtualSize - swiperSize);
+        snapGrid.push(maxSnap);
       }
     }
   }

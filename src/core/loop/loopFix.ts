@@ -248,8 +248,10 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
     });
   }
 
+  // Slides of different sizes get new positions below, so note where the active one is now
+  const currentSlideTranslate = swiper.slidesGrid[activeIndex]!;
   swiper.recalcSlides();
-  if (params.slidesPerView === 'auto') {
+  if (params.slidesPerView === 'auto' || swiper._sizedBySlides) {
     swiper.updateSlides();
   } else if (
     gridEnabled &&
@@ -265,7 +267,6 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
   if (slideTo) {
     if (prependSlidesIndexes.length > 0 && isPrev) {
       if (typeof slideRealIndex === 'undefined') {
-        const currentSlideTranslate = swiper.slidesGrid[activeIndex]!;
         const newSlideTranslate = swiper.slidesGrid[activeIndex + slidesPrepended]!;
         const diff = newSlideTranslate - currentSlideTranslate;
         if (byMousewheel) {
@@ -290,7 +291,6 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
       }
     } else if (appendSlidesIndexes.length > 0 && isNext) {
       if (typeof slideRealIndex === 'undefined') {
-        const currentSlideTranslate = swiper.slidesGrid[activeIndex]!;
         const newSlideTranslate = swiper.slidesGrid[activeIndex - slidesAppended]!;
         const diff = newSlideTranslate - currentSlideTranslate;
         if (byMousewheel) {

@@ -374,6 +374,11 @@ export interface Swiper {
   _clientLeft?: number;
   // The container's content box along the slider when updateSize() last measured it.
   _contentBoxSize?: number;
+  // Vertical slider with autoHeight whose container is as tall as the slides in view. Its height
+  // follows from the slides, so their sizes and the snap grid must not be based on swiper.size.
+  _sizedBySlides?: boolean;
+  // Set while the slides have the heights that updateSlides() gave them.
+  _hasSlideHeights?: boolean;
   _cssModeVirtualInitialSet?: boolean;
   _immediateVirtual?: boolean;
 
@@ -1008,6 +1013,7 @@ export class Swiper {
     const { params, slides, slidesGrid, slidesSizesGrid, size: swiperSize, activeIndex } = this;
     let spv = 1;
     if (typeof params.slidesPerView === 'number') return params.slidesPerView;
+    if (this._sizedBySlides) return 1;
 
     // container not measured yet — centered branch below would never break and return ~slides.length (#7586)
     if (!swiperSize) return spv;
@@ -1105,7 +1111,8 @@ export class Swiper {
       if (
         (params.slidesPerView === 'auto' || (params.slidesPerView as number) > 1) &&
         swiper.isEnd &&
-        !params.centeredSlides
+        !params.centeredSlides &&
+        !swiper._sizedBySlides
       ) {
         const slidesLength =
           swiper.virtual && params.virtual?.enabled
