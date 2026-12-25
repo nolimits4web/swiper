@@ -46,8 +46,9 @@ export default function slideTo(
   if (snapIndex >= snapGrid.length) snapIndex = snapGrid.length - 1;
 
   const translate = -snapGrid[snapIndex]!;
-  // Normalize slideIndex
-  if (params.normalizeSlideIndex) {
+  // Normalize slideIndex, but don't leave a slide that has no size yet
+  const isAtSlide = swiper._sizedBySlides && -translate === slidesGrid[slideIndex];
+  if (params.normalizeSlideIndex && !isAtSlide) {
     for (let i = 0; i < slidesGrid.length; i += 1) {
       const normalizedTranslate = -Math.floor(translate * 100);
       const normalizedGrid = Math.floor(slidesGrid[i]! * 100);

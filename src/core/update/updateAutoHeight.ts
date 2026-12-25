@@ -12,6 +12,23 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
     swiper.setTransition(swiper.params.speed!);
   }
 
+  if (swiper._sizedBySlides) {
+    // A new height would re-seat the slider under the finger (loop moves slides while dragging)
+    if (swiper.touchEventsData.isMoved) return;
+    // The slides in view are stacked, so the height is that of all of them and the space between
+    const { activeIndex, slides, wrapperEl } = swiper;
+    const first = slides[activeIndex];
+    const last =
+      slides[Math.min(activeIndex + Math.ceil(swiper.slidesPerViewDynamic()), slides.length) - 1];
+    if (first && last) {
+      wrapperEl.style.height = `${last.offsetTop + last.offsetHeight - first.offsetTop}px`;
+      // Until now that was the height of all slides, or of the ones in view before
+      swiper.updateSize();
+      if (swiper.params.watchSlidesProgress) swiper.updateSlidesProgress();
+    }
+    return;
+  }
+
   const getSlideByIndex = (index: number): HTMLElement | undefined => {
     if (isVirtual) {
       return swiper.slides[swiper.getSlideIndexByData(index)];
