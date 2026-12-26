@@ -29,6 +29,7 @@ import slide from './slide/index';
 import transition from './transition/index';
 import translate from './translate/index';
 import update from './update/index';
+import { getSlideIndexForUpdate } from './update/updateActiveIndex';
 
 // Re-export the canonical shared types so they can be imported via
 // '../../core/core' alongside the runtime types augmented in this file.
@@ -1113,7 +1114,7 @@ export class Swiper {
             : swiper.slides.length;
         translated = swiper.slideTo(slidesLength - 1, 0, false, true);
       } else {
-        translated = swiper.slideTo(swiper.activeIndex, 0, false, true);
+        translated = swiper.slideTo(getSlideIndexForUpdate(swiper), 0, false, true);
       }
       if (!translated) {
         setTranslate();

@@ -7,6 +7,22 @@ interface GridSlideEl extends HTMLElement {
   column?: number;
 }
 
+export function getSlideIndexForUpdate(swiper: Swiper): number {
+  const { params, isBeginning, activeIndex } = swiper;
+  // At the bounded start, the slide nearest the center can have a later snap.
+  // Reapply the first snap and let slideTo normalize the active index for the new size.
+  if (
+    isBeginning &&
+    params.normalizeSlideIndex &&
+    params.centeredSlides &&
+    params.centeredSlidesBounds &&
+    !params.loop
+  ) {
+    return 0;
+  }
+  return activeIndex;
+}
+
 export function getActiveIndexByTranslate(swiper: Swiper): number {
   const { slidesGrid, params } = swiper;
   const translate = swiper.rtlTranslate ? swiper.translate : -swiper.translate;

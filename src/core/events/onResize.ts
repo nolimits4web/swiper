@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { getSlideIndexForUpdate } from '../update/updateActiveIndex';
 
 export default function onResize(this: Swiper): void {
   const swiper = this;
@@ -51,7 +52,7 @@ export default function onResize(this: Swiper): void {
     if (swiper.params.loop && !isVirtual) {
       swiper.slideToLoop(swiper.realIndex, 0, false, true);
     } else {
-      swiper.slideTo(swiper.activeIndex, 0, false, true);
+      swiper.slideTo(getSlideIndexForUpdate(swiper), 0, false, true);
     }
   }
 
