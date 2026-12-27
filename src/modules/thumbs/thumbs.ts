@@ -273,9 +273,14 @@ const Thumb: SwiperModule = ({ swiper, extendParams, on }) => {
         newThumbsIndex += direction === 'next' ? autoScrollOffset : -1 * autoScrollOffset;
       }
 
+      // Visibility uses DOM indexes. Only non-looping virtual thumbs need the window offset.
+      const renderedIndex =
+        !thumbsSwiper.params.loop && isVirtualEnabled()
+          ? newThumbsIndex - thumbsSwiper.virtual.from
+          : newThumbsIndex;
       if (
         thumbsSwiper.visibleSlidesIndexes &&
-        thumbsSwiper.visibleSlidesIndexes.indexOf(newThumbsIndex) < 0
+        thumbsSwiper.visibleSlidesIndexes.indexOf(renderedIndex) < 0
       ) {
         if (thumbsSwiper.params.centeredSlides) {
           if (newThumbsIndex > currentThumbsIndex) {

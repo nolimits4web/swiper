@@ -449,6 +449,49 @@ await check('virtual direction changes leave external rendering styles alone', a
   }
 });
 
+// Regression for #8001: visibleSlidesIndexes counts from the first rendered thumb.
+await check('virtual thumbs scroll only when the target is out of view', async () => {
+  const { default: Swiper } = await import(dist('swiper-bundle.mjs'));
+  const host = doc.createElement('div');
+  host.innerHTML = '<div class="swiper"><div class="swiper-wrapper"></div></div>'.repeat(2);
+  doc.body.appendChild(host);
+  const slides = Array.from({ length: 10 }, (_, i) => String(i));
+  const params = { width: 300, height: 100, speed: 0 };
+  const thumbs = new Swiper(host.firstElementChild, {
+    ...params,
+    slidesPerView: 3,
+    virtual: {
+      slides,
+      renderSlide(label, index) {
+        const slide = doc.createElement('div');
+        slide.className = 'swiper-slide';
+        slide.textContent = label;
+        // happy-dom has no layout. Each thumb occupies a third of the viewport.
+        Object.defineProperty(slide, 'offsetLeft', { value: index * 100 });
+        return slide;
+      },
+    },
+  });
+  const main = new Swiper(host.lastElementChild, {
+    ...params,
+    virtual: { slides },
+    thumbs: { swiper: thumbs },
+  });
+  try {
+    const visible = () => thumbs.visibleSlides.map((slide) => slide.textContent);
+    main.slideTo(4);
+    assert.deepEqual(visible(), ['4', '5', '6']);
+    main.slidePrev();
+    assert.deepEqual(visible(), ['3', '4', '5']);
+    main.slideNext();
+    assert.deepEqual(visible(), ['3', '4', '5']);
+  } finally {
+    main.destroy(true, false);
+    thumbs.destroy(true, false);
+    host.remove();
+  }
+});
+
 // Regression: https://github.com/nolimits4web/swiper/issues/8015 — loopFix()'s compensating
 // slideTo() teleports changed indexes with no observable slide change, yet updateActiveIndex()
 // emitted activeIndexChange/snapIndexChange/slideChange/realIndexChange for them, so pagination
