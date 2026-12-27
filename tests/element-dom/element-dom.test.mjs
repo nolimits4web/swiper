@@ -169,14 +169,14 @@ await check('dynamic pagination keeps its width when leaving the first slide', a
   const { bullets, el } = swiper.pagination;
   // happy-dom has no layout. Model a 4px bullet that expands to 16px when active.
   let width = 4;
-  let shrinking = false;
-  bullets[0].getAnimations = () => (shrinking ? [{ transitionProperty: 'width' }] : []);
+  let animatedWidth = 0;
+  bullets[0].getAnimations = () => (animatedWidth ? [{ transitionProperty: 'width' }] : []);
   for (const bullet of bullets) {
     bullet.style.margin = '0 2px';
     Object.defineProperty(bullet, 'offsetWidth', {
       get() {
         if (bullet.classList.contains('swiper-pagination-bullet-active')) return 16;
-        return bullet === bullets[0] && shrinking ? 12 : width;
+        return bullet === bullets[0] && animatedWidth ? animatedWidth : width;
       },
     });
   }
@@ -184,13 +184,37 @@ await check('dynamic pagination keeps its width when leaving the first slide', a
   assert.equal(swiper.activeIndex, 1);
   assert.equal(el.style.width, '56px'); // 7 slots of 4px + 2px on each side
   assert.equal(bullets[0].style.left, '16px');
-  shrinking = true;
+  animatedWidth = 12;
   swiper.slideNext(0);
   assert.equal(el.style.width, '56px');
-  shrinking = false;
+  animatedWidth = 0;
   width = 6;
   swiper.pagination.update();
   assert.equal(el.style.width, '70px');
+
+  // Resize while navigating. The final width must not need another slide change.
+  animatedWidth = 8;
+  swiper.slidePrev(0);
+  assert.equal(el.style.width, '70px');
+  animatedWidth = 0;
+  width = 10;
+  let updates = 0;
+  swiper.on('paginationUpdate', () => updates++);
+  const end = new win.Event('transitionend', { bubbles: true });
+  bullets[0].dispatchEvent(Object.assign(end, { propertyName: 'width' }));
+  assert.equal(el.style.width, '98px');
+  assert.equal(bullets[0].style.left, '28px');
+  assert.equal(updates, 0);
+
+  // A lone active bullet has no inactive size to measure.
+  swiper.removeSlide([1, 2, 3, 4, 5, 6, 7]);
+  swiper.update();
+  assert.equal(swiper.pagination.bullets.length, 1);
+  const only = swiper.pagination.bullets[0];
+  const before = el.style.width;
+  Object.defineProperty(only, 'offsetWidth', { value: 16 });
+  only.dispatchEvent(end);
+  assert.equal(el.style.width, before);
   return container;
 });
 
