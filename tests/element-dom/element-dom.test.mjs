@@ -206,6 +206,24 @@ await check('dynamic pagination keeps its width when leaving the first slide', a
   assert.equal(bullets[0].style.left, '28px');
   assert.equal(updates, 0);
 
+  // Turning off transitions can cancel a resize. Ignore hidden bullets and replacements.
+  const cancel = Object.assign(new win.Event('transitioncancel', { bubbles: true }), {
+    propertyName: 'width',
+  });
+  width = 6;
+  bullets[0].getClientRects = () => [];
+  bullets[0].dispatchEvent(cancel);
+  assert.equal(el.style.width, '98px');
+  bullets[0].getClientRects = () => [{}];
+  animatedWidth = 8;
+  bullets[0].dispatchEvent(cancel);
+  assert.equal(el.style.width, '98px');
+  animatedWidth = 0;
+  bullets[0].dispatchEvent(cancel);
+  assert.equal(el.style.width, '70px');
+  assert.equal(bullets[0].style.left, '20px');
+  assert.equal(updates, 0);
+
   // A lone active bullet has no inactive size to measure.
   swiper.removeSlide([1, 2, 3, 4, 5, 6, 7]);
   swiper.update();

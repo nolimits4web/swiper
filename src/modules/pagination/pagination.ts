@@ -508,6 +508,8 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     const bullet =
       hasSibling && active.every((cls) => first.classList.contains(cls)) ? bullets[1]! : first;
     if (event && event.target !== bullet) return;
+    // Hiding pagination cancels transitions without leaving a measurable size.
+    if (event?.type === 'transitioncancel' && !bullet.getClientRects().length) return;
     const size = elementOuterSize(bullet, dim, true);
     // A recently active bullet can still be transitioning back to its normal size.
     const resizing = (a: Animation) => 'transitionProperty' in a && a.transitionProperty === dim;
@@ -798,6 +800,7 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
         subEl.classList.add(`${params.modifierClass}${params.type}-dynamic`);
         // A responsive size change may finish after the last pagination update.
         subEl.addEventListener('transitionend', updateDynamicBulletSize);
+        subEl.addEventListener('transitioncancel', updateDynamicBulletSize);
         dynamicBulletIndex = 0;
         if (params.dynamicMainBullets < 1) {
           params.dynamicMainBullets = 1;
@@ -825,6 +828,7 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       const els = makeElementsArray(el as HTMLElement | HTMLElement[]);
       els.forEach((subEl) => {
         subEl.removeEventListener('transitionend', updateDynamicBulletSize);
+        subEl.removeEventListener('transitioncancel', updateDynamicBulletSize);
         subEl.classList.remove(params.hiddenClass);
         subEl.classList.remove(params.modifierClass + params.type);
         subEl.classList.remove(
