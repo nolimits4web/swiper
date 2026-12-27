@@ -171,9 +171,15 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
     (bothDirections && typeof setTranslate === 'undefined'
       ? (centeredSlides ? -slidesPerView / 2 + 0.5 : 0) - offsetSlidesBefore
       : 0);
+  // Centered snaps start at group boundaries. Moving a partial group would make the
+  // compensating slideTo() snap to a different real slide (#7967).
+  const alignToGroup = (count: number): number =>
+    centeredSlides && params.slidesPerGroup! > 1 ? count - (count % params.slidesPerGroup!) : count;
   // prepend last slides before start
   if (activeColIndexWithShift < loopedSlides) {
-    slidesPrepended = Math.max(loopedSlides - activeColIndexWithShift, slidesPerGroup);
+    slidesPrepended = alignToGroup(
+      Math.max(loopedSlides - activeColIndexWithShift, slidesPerGroup),
+    );
     // prepend exactly what the compensating slideTo() below shifts by (like the append branch)
     for (let i = 0; i < slidesPrepended; i += 1) {
       const index = i - Math.floor(i / cols) * cols;
@@ -187,7 +193,9 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
       }
     }
   } else if (activeColIndexWithShift + slidesPerView > cols - loopedSlides) {
-    slidesAppended = Math.max(activeColIndexWithShift - (cols - loopedSlides * 2), slidesPerGroup);
+    slidesAppended = alignToGroup(
+      Math.max(activeColIndexWithShift - (cols - loopedSlides * 2), slidesPerGroup),
+    );
     if (isInitialOverflow) {
       slidesAppended = Math.max(
         slidesAppended,

@@ -174,6 +174,12 @@ const configs = [
     counts: [4, 6, 8, 10],
     step: 2,
   },
+  {
+    name: 'centeredSlides + slidesPerGroup: 3 (#7967)',
+    params: { centeredSlides: true, slidesPerView: 3, slidesPerGroup: 3 },
+    counts: [9],
+    step: 3,
+  },
 ];
 
 console.log('\nLoop navigation with few slides regression test (happy-dom, #8008)\n');
@@ -218,6 +224,24 @@ for (const { name, params, counts, step = 1 } of configs) {
     });
   }
 }
+
+// Starting on the last group exercises the append branch of loopFix instead of prepend.
+await check('centered groups: keep the last group active with an extra loop slide (#7967)', () => {
+  const { el, swiper } = mountSwiper({
+    slideCount: 12,
+    params: {
+      centeredSlides: true,
+      slidesPerView: 3,
+      slidesPerGroup: 3,
+      initialSlide: 9,
+      loopAdditionalSlides: 1,
+    },
+  });
+  assert.equal(swiper.realIndex, 9);
+  swiper.slideNext(0);
+  assert.equal(swiper.realIndex, 0);
+  return el;
+});
 
 // https://github.com/nolimits4web/swiper/issues/8253: centeredSlides with slidesPerView > 1 and
 // few slides left part of the view empty (a slide missing on one side). The view is
