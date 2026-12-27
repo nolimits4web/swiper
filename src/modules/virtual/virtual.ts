@@ -578,27 +578,26 @@ const Virtual: SwiperModule = ({ swiper, extendParams, on, emit }) => {
   }
 
   on('beforeInit', () => {
-    if (!getParams().enabled) return;
-    let domSlidesAssigned = false;
+    const params = getParams();
+    if (!params.enabled) return;
     const passedVirtual = swiper.passedParams.virtual;
     const passedSlidesUndefined =
       !passedVirtual || typeof passedVirtual !== 'object' || passedVirtual.slides === undefined;
-    if (passedSlidesUndefined) {
+    swiper.virtual.slides = params.slides;
+    // Only collect DOM slides as data when no list was supplied. With an explicit
+    // list, leave the initial DOM in place only if an external renderer owns it.
+    if (passedSlidesUndefined || !params.renderExternal) {
       const slides = [...swiper.slidesEl.children].filter((el) =>
         (el as Element).matches(`.${swiper.params.slideClass}, swiper-slide`),
       ) as HTMLElement[];
-      if (slides && slides.length) {
-        swiper.virtual.slides = [...slides];
-        domSlidesAssigned = true;
+      if (passedSlidesUndefined && slides.length) {
+        swiper.virtual.slides = slides;
         slides.forEach((slideEl, slideIndex) => {
           slideEl.setAttribute('data-swiper-slide-index', String(slideIndex));
           swiper.virtual.cache[slideIndex] = slideEl;
-          slideEl.remove();
         });
       }
-    }
-    if (!domSlidesAssigned) {
-      swiper.virtual.slides = getParams().slides;
+      slides.forEach((slideEl) => slideEl.remove());
     }
 
     swiper.classNames.push(`${swiper.params.containerModifierClass}virtual`);

@@ -190,6 +190,44 @@ await check('virtual mode renders a single slide', async () => {
   return container;
 });
 
+// #8020: an initial HTML slide must not shift the window rendered from virtual.slides.
+await check(
+  'explicit virtual slides replace static slides and keep non-slide children',
+  async () => {
+    const { default: Swiper } = await import(dist('swiper-bundle.mjs'));
+    const el = doc.createElement('div');
+    el.innerHTML =
+      '<div class="swiper-wrapper"><div class="swiper-slide">Static</div><span></span></div>';
+    doc.body.appendChild(el);
+    const sibling = el.querySelector('span');
+    const swiper = new Swiper(el, {
+      width: 300,
+      height: 100,
+      speed: 0,
+      virtual: { slides: ['A', 'B', 'C', 'D'] },
+    });
+    try {
+      const rendered = () => swiper.slides.map((slide) => slide.textContent);
+      assert.deepEqual(rendered(), ['A', 'B']);
+      swiper.slideTo(3);
+      assert.deepEqual(rendered(), ['C', 'D']);
+      assert.ok(sibling.parentNode === swiper.slidesEl, 'the non-slide sibling was removed');
+    } finally {
+      swiper.destroy();
+      el.remove();
+    }
+  },
+);
+
+await check('an external virtual renderer retains its initial slide', async () => {
+  const container = mountContainer({ attrs: { init: 'false' }, slideCount: 1 });
+  const slide = container.firstElementChild;
+  container.virtual = { slides: ['A'], renderExternal() {}, renderExternalUpdate: false };
+  container.initialize();
+  assert.ok(slide.parentNode === container, 'the externally rendered slide was removed');
+  return container;
+});
+
 // Regression (v14 TS migration, 4a3929c0): core (non-element) swiper with a STRING
 // scrollbar.el selector. The migration added an `else { el = params.el }` to the
 // isElement branch, so the selector string itself became `el`, `el[0]` picked the
