@@ -33,9 +33,10 @@ export default function slideToLoop(
       let targetSlideIndex: number;
       if (gridEnabled) {
         const slideIndex = newIndex * swiper.params.grid!.rows!;
-        const targetSlideEl = swiper.slides.find(
-          (slideEl) => Number(slideEl.getAttribute('data-swiper-slide-index')) === slideIndex,
-        ) as GridSlideEl | undefined;
+        const targetSlideEl = swiper.slides.find((slideEl) => {
+          const attr = slideEl.getAttribute('data-swiper-slide-index');
+          return attr !== null && attr !== '' && Number(attr) === slideIndex;
+        }) as GridSlideEl | undefined;
         targetSlideIndex = targetSlideEl?.column ?? 0;
       } else {
         targetSlideIndex = swiper.getSlideIndexByData(newIndex);
@@ -89,9 +90,10 @@ export default function slideToLoop(
 
       if (gridEnabled) {
         const slideIndex = newIndex * swiper.params.grid!.rows!;
-        const targetSlideEl = swiper.slides.find(
-          (slideEl) => Number(slideEl.getAttribute('data-swiper-slide-index')) === slideIndex,
-        ) as GridSlideEl | undefined;
+        const targetSlideEl = swiper.slides.find((slideEl) => {
+          const attr = slideEl.getAttribute('data-swiper-slide-index');
+          return attr !== null && attr !== '' && Number(attr) === slideIndex;
+        }) as GridSlideEl | undefined;
         newIndex = targetSlideEl?.column ?? 0;
       } else {
         newIndex = swiper.getSlideIndexByData(newIndex);

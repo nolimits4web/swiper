@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { syncLoopSlides } from '../loop/loopDestroy';
 
 export default function onResize(this: Swiper): void {
   const swiper = this;
@@ -34,7 +35,9 @@ export default function onResize(this: Swiper): void {
   swiper.allowSlidePrev = true;
 
   swiper.updateSize();
-  swiper.updateSlides();
+  if (!syncLoopSlides(swiper)) {
+    swiper.updateSlides();
+  }
 
   swiper.updateSlidesClasses();
   const isVirtualLoop = isVirtual && params.loop;

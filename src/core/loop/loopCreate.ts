@@ -50,26 +50,27 @@ export default function loopCreate(this: Swiper, slideRealIndex?: number, initia
       const slidesToAdd = slidesPerGroup - (swiper.slides.length % slidesPerGroup);
       addBlankSlides(slidesToAdd);
       swiper.recalcSlides();
+      initSlides();
       swiper.updateSlides();
     } else {
       showWarning(
         'Swiper Loop Warning: The number of slides is not even to slidesPerGroup, loop mode may not function properly. You need to add more slides (or make duplicates, or empty slides)',
       );
+      initSlides();
     }
-
-    initSlides();
   } else if (shouldFillGrid) {
     if (params.loopAddBlankSlides) {
       const slidesToAdd = params.grid!.rows! - (swiper.slides.length % params.grid!.rows!);
       addBlankSlides(slidesToAdd);
       swiper.recalcSlides();
+      initSlides();
       swiper.updateSlides();
     } else {
       showWarning(
         'Swiper Loop Warning: The number of slides is not even to grid.rows, loop mode may not function properly. You need to add more slides (or make duplicates, or empty slides)',
       );
+      initSlides();
     }
-    initSlides();
   } else {
     initSlides();
   }

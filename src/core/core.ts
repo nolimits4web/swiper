@@ -22,6 +22,7 @@ import eventsEmitter from './events-emitter';
 import events from './events/index';
 import grabCursor from './grab-cursor/index';
 import loop from './loop/index';
+import { syncLoopSlides } from './loop/loopDestroy';
 import moduleExtendParams from './moduleExtendParams';
 import Observer from './modules/observer/observer';
 import Resize from './modules/resize/resize';
@@ -896,9 +897,10 @@ export class Swiper {
 
   getSlideIndexByData(this: Swiper, index: number): number {
     return this.getSlideIndex(
-      this.slides.find(
-        (slideEl) => Number(slideEl.getAttribute('data-swiper-slide-index')) === index,
-      )!,
+      this.slides.find((slideEl) => {
+        const slideIndex = slideEl.getAttribute('data-swiper-slide-index');
+        return slideIndex !== null && slideIndex !== '' && Number(slideIndex) === index;
+      })!,
     );
   }
 
@@ -1081,7 +1083,9 @@ export class Swiper {
       swiper.emit('update');
       return;
     }
-    swiper.updateSlides();
+    if (!syncLoopSlides(swiper)) {
+      swiper.updateSlides();
+    }
     swiper.updateProgress();
     swiper.updateSlidesClasses();
 
