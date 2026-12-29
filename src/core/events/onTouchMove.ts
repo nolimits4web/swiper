@@ -67,6 +67,12 @@ export default function onTouchMove(
 
   const pageX = targetTouch.pageX;
   const pageY = targetTouch.pageY;
+  // A pointermove must not cancel the click when the pointer only trembled, or didn't move at all:
+  // Chrome fires one right after pointerdown when the same click focuses the window
+  // (https://issues.chromium.org/issues/41458793). The distance allowed is the threshold, from 1px to
+  // 5px: with a large threshold a long move is still not a click.
+  const distance = Math.hypot(pageX - (data.pressX ?? pageX), pageY - (data.pressY ?? pageY));
+  const hasMoved = distance >= Math.min(Math.max(params.threshold ?? 0, 1), 5);
 
   if (e.preventedByNestedSwiper) {
     touches.startX = pageX;
@@ -75,7 +81,7 @@ export default function onTouchMove(
   }
 
   if (!swiper.allowTouchMove) {
-    if (!(e.target as HTMLElement).matches(data.focusableElements)) {
+    if (hasMoved && !(e.target as HTMLElement).matches(data.focusableElements)) {
       swiper.allowClick = false;
     }
     if (data.isTouched) {
@@ -127,8 +133,10 @@ export default function onTouchMove(
       e.target === document.activeElement &&
       (e.target as Element).matches(data.focusableElements)
     ) {
-      data.isMoved = true;
-      swiper.allowClick = false;
+      if (hasMoved) {
+        data.isMoved = true;
+        swiper.allowClick = false;
+      }
       return;
     }
   }

@@ -146,6 +146,8 @@ export default function onTouchStart(
 
   touches.startX = startX;
   touches.startY = startY;
+  data.pressX = startX;
+  data.pressY = startY;
   data.touchStartTime = now();
   data.startEventPath = eventPath;
   swiper.allowClick = true;
