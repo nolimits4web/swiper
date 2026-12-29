@@ -56,22 +56,24 @@ const Resize: SwiperModule = ({ swiper, on, emit }) => {
     emit('orientationchange');
   };
 
-  // The observer only sees the container's box, which autoHeight pins through the wrapper's px
-  // height. A viewport change that only reflows the slide content — dvh-sized content when the
-  // mobile URL bar shows/hides — therefore goes unnoticed (#7863): watch the window height and,
-  // when it changed, re-measure. Container resizes are still (only) the observer's job.
-  let windowInnerHeight = 0;
+  // With autoHeight the wrapper has a height in px, so the observed container stays as is when only
+  // the slide content changes with the viewport: e.g. content in dvh units when the mobile browser
+  // shows or hides its URL bar (#7863)
+  let windowHeight = 0;
   const windowHeightHandler = (): void => {
     if (!swiper || swiper.destroyed || !swiper.initialized) return;
-    if (window.innerHeight === windowInnerHeight) return;
-    windowInnerHeight = window.innerHeight;
-    if (swiper.params.autoHeight) swiper.updateAutoHeight();
+    if (window.innerHeight === windowHeight) return;
+    windowHeight = window.innerHeight;
+    const { autoHeight, updateOnWindowResize } = swiper.params;
+    // The slides of a hidden slider have no height, and the observer reports when it is shown
+    if (!autoHeight || !updateOnWindowResize || swiper.el.offsetWidth === 0) return;
+    swiper.updateAutoHeight();
   };
 
   on('init', () => {
     if (swiper.params.resizeObserver && typeof window.ResizeObserver !== 'undefined') {
       createObserver();
-      windowInnerHeight = window.innerHeight;
+      windowHeight = window.innerHeight;
       window.addEventListener('resize', windowHeightHandler);
       return;
     }
