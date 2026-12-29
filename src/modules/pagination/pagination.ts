@@ -421,7 +421,6 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
 
   let bulletSize: number | undefined;
   let dynamicBulletIndex = 0;
-  let midIndex = 0;
 
   function getParams(): PaginationParamsRuntime {
     return swiper.params.pagination as PaginationParamsRuntime;
@@ -493,51 +492,9 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     }
   }
 
-  function updateDynamicBulletSize(event?: TransitionEvent): void {
-    const params = getParams();
-    const { bullets } = swiper.pagination;
-    if (!params.dynamicBullets || !bullets?.length) return;
-    const dim = swiper.isHorizontal() ? 'width' : 'height';
-    if (event && event.propertyName !== dim) return;
-    const els = makeElementsArray(swiper.pagination.el as HTMLElement | HTMLElement[]);
-    const hasSibling = bullets.length > els.length;
-    if (event && !hasSibling) return;
-    // Measure an inactive bullet in the first pagination element.
-    const first = bullets[0]!;
-    const active = params.bulletActiveClass.split(' ');
-    const bullet =
-      hasSibling && active.every((cls) => first.classList.contains(cls)) ? bullets[1]! : first;
-    if (event && event.target !== bullet) return;
-    // Hiding pagination cancels transitions without leaving a measurable size.
-    if (event?.type === 'transitioncancel' && !bullet.getClientRects().length) return;
-    const size = elementOuterSize(bullet, dim, true);
-    // A recently active bullet can still be transitioning back to its normal size.
-    const resizing = (a: Animation) => 'transitionProperty' in a && a.transitionProperty === dim;
-    if (
-      bulletSize === undefined ||
-      (size !== bulletSize && !bullet.getAnimations?.().some(resizing))
-    ) {
-      bulletSize = size;
-    } else if (event) {
-      return;
-    }
-    els.forEach((subEl) => {
-      subEl.style[dim] = `${(bulletSize ?? 0) * (params.dynamicMainBullets + 4)}px`;
-    });
-
-    const dynamicBulletsLength = Math.min(bullets.length, params.dynamicMainBullets + 4);
-    const bulletsOffset =
-      ((bulletSize ?? 0) * dynamicBulletsLength - (bulletSize ?? 0)) / 2 -
-      midIndex * (bulletSize ?? 0);
-    const offsetProp: 'right' | 'left' = swiper.rtl ? 'right' : 'left';
-    const positionDim = swiper.isHorizontal() ? offsetProp : 'top';
-    bullets.forEach((bullet: HTMLElement) => {
-      bullet.style[positionDim] = `${bulletsOffset}px`;
-    });
-  }
-
   function update(): void {
     // Render || Update Pagination bullets/items
+    const rtl = swiper.rtl;
     const params = getParams();
     if (isPaginationDisabled()) return;
 
@@ -571,7 +528,24 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       const bullets = swiper.pagination.bullets;
       let firstIndex: number = 0;
       let lastIndex: number = 0;
+      let midIndex: number = 0;
       if (params.dynamicBullets) {
+        const dim = swiper.isHorizontal() ? 'width' : 'height';
+        // The active bullet can have another size, also while it transitions back to the usual one
+        const activeSelector = classesToSelector(params.bulletActiveClass);
+        const inactiveBullet = bullets.find(
+          (bulletEl: HTMLElement) =>
+            !bulletEl.matches(activeSelector) &&
+            !bulletEl
+              .getAnimations?.()
+              .some((animation) => (animation as CSSTransition).transitionProperty === dim),
+        );
+        if (inactiveBullet || bulletSize === undefined) {
+          bulletSize = elementOuterSize(inactiveBullet ?? bullets[0]!, dim, true);
+        }
+        els.forEach((subEl) => {
+          subEl.style[dim] = `${(bulletSize ?? 0) * (params.dynamicMainBullets + 4)}px`;
+        });
         if (params.dynamicMainBullets > 1 && previousIndex !== undefined) {
           dynamicBulletIndex += current - (previousIndex || 0);
           if (dynamicBulletIndex > params.dynamicMainBullets - 1) {
@@ -583,7 +557,6 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
         firstIndex = Math.max(current - dynamicBulletIndex, 0);
         lastIndex = firstIndex + (Math.min(bullets.length, params.dynamicMainBullets) - 1);
         midIndex = (lastIndex + firstIndex) / 2;
-        updateDynamicBulletSize();
       }
       bullets.forEach((bulletEl: HTMLElement) => {
         const classesToRemove: string[] = [
@@ -641,6 +614,17 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
           setSideBullets(firstDisplayedBullet, 'prev');
           setSideBullets(lastDisplayedBullet, 'next');
         }
+      }
+      if (params.dynamicBullets) {
+        const dynamicBulletsLength = Math.min(bullets.length, params.dynamicMainBullets + 4);
+        const bulletsOffset =
+          ((bulletSize ?? 0) * dynamicBulletsLength - (bulletSize ?? 0)) / 2 -
+          midIndex * (bulletSize ?? 0);
+        const offsetProp: 'right' | 'left' = rtl ? 'right' : 'left';
+        const positionDim = swiper.isHorizontal() ? offsetProp : 'top';
+        bullets.forEach((bullet: HTMLElement) => {
+          bullet.style[positionDim] = `${bulletsOffset}px`;
+        });
       }
     }
     els.forEach((subEl, subElIndex) => {
@@ -798,9 +782,6 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
 
       if (params.type === 'bullets' && params.dynamicBullets) {
         subEl.classList.add(`${params.modifierClass}${params.type}-dynamic`);
-        // A responsive size change may finish after the last pagination update.
-        subEl.addEventListener('transitionend', updateDynamicBulletSize);
-        subEl.addEventListener('transitioncancel', updateDynamicBulletSize);
         dynamicBulletIndex = 0;
         if (params.dynamicMainBullets < 1) {
           params.dynamicMainBullets = 1;
@@ -827,8 +808,6 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     if (el) {
       const els = makeElementsArray(el as HTMLElement | HTMLElement[]);
       els.forEach((subEl) => {
-        subEl.removeEventListener('transitionend', updateDynamicBulletSize);
-        subEl.removeEventListener('transitioncancel', updateDynamicBulletSize);
         subEl.classList.remove(params.hiddenClass);
         subEl.classList.remove(params.modifierClass + params.type);
         subEl.classList.remove(
