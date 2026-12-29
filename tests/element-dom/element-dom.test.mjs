@@ -163,6 +163,25 @@ await check('a slide moved by loop during its first connection renders its slot'
   return container;
 });
 
+// The option name used to be cut at its second module name too: the value got lost under an empty key
+await check('module attributes that repeat the module name set their option', () => {
+  const container = mountContainer({
+    attrs: {
+      navigation: 'true',
+      'navigation-navigation-disabled-class': 'nav-off',
+      'pagination-pagination-disabled-class': 'pag-off',
+      'scrollbar-scrollbar-disabled-class': 'bar-off',
+      'thumbs-thumbs-container-class': 'thumbs',
+    },
+  });
+  const { navigation, pagination, scrollbar, thumbs } = container.swiper.params;
+  assert.equal(navigation.navigationDisabledClass, 'nav-off');
+  assert.equal(pagination.paginationDisabledClass, 'pag-off');
+  assert.equal(scrollbar.scrollbarDisabledClass, 'bar-off');
+  assert.equal(thumbs.thumbsContainerClass, 'thumbs');
+  return container;
+});
+
 // Negative guard: when the user supplies explicit nav elements, the default buttons must NOT
 // be rendered — i.e. the boolean fix above must not over-render for the object form.
 await check('explicit navigation nextEl/prevEl does not render default buttons', async () => {
