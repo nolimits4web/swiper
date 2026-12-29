@@ -115,8 +115,12 @@ export default function onTouchStart(
     return;
   }
 
-  if (params.swipeHandler) {
-    if (typeof params.swipeHandler === 'string' && !targetEl.closest(params.swipeHandler)) return;
+  const { swipeHandler } = params;
+  if (typeof swipeHandler === 'string') {
+    if (swipeHandler && !targetEl.closest(swipeHandler)) return;
+  } else if (swipeHandler && typeof swipeHandler === 'object') {
+    // The event path also covers a handler inside the shadow root of a nested component.
+    if (!eventPath?.includes(swipeHandler as HTMLElement)) return;
   }
 
   // At this point `e` is a PointerEvent or MouseEvent (touchstart returned earlier).
