@@ -254,7 +254,7 @@ export default function updateSlides(this: Swiper): void {
       } else {
         minVisibleSlides = Math.floor(params.slidesPerView as number);
       }
-      lastAllowedSnapIndex = Math.max(slidesLength - minVisibleSlides, 0);
+      lastAllowedSnapIndex = Math.max(slidesSizesGrid.length - minVisibleSlides, 0);
     }
 
     const newSlidesGrid: number[] = [];
