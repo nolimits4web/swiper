@@ -152,6 +152,30 @@ const Thumb: SwiperModule = ({ swiper, extendParams, on }) => {
     }
   }
 
+  // Native buttons activated by keyboard or assistive technology can send a
+  // click without a pointer tap. Pointer clicks already went through onThumbClick.
+  function onNativeThumbClick(event: MouseEvent): void {
+    const thumbsSwiper = swiper.thumbs.swiper;
+    if (
+      event.detail !== 0 ||
+      !thumbsSwiper ||
+      thumbsSwiper.destroyed ||
+      !thumbsSwiper.enabled ||
+      !thumbsSwiper.allowClick
+    ) {
+      return;
+    }
+    thumbsSwiper.updateClickedSlide(event.target as HTMLElement, event.composedPath());
+    onThumbClick();
+  }
+
+  function detachThumbsListeners(): void {
+    const thumbsSwiper = swiper.thumbs.swiper;
+    if (!thumbsSwiper || thumbsSwiper.destroyed) return;
+    thumbsSwiper.el.removeEventListener('click', onNativeThumbClick);
+    thumbsSwiper.off('tap', onThumbClick);
+  }
+
   function init(): boolean {
     const thumbsParams = getParams();
     if (initialized) return false;
@@ -187,6 +211,8 @@ const Thumb: SwiperModule = ({ swiper, extendParams, on }) => {
     if (!thumbsSwiper) return false;
     thumbsSwiper.el.classList.add(thumbsParams.thumbsContainerClass);
     thumbsSwiper.on('tap', onThumbClick);
+    thumbsSwiper.el.addEventListener('click', onNativeThumbClick);
+    thumbsSwiper.on('beforeDestroy', detachThumbsListeners);
 
     if (isVirtualEnabled()) {
       thumbsSwiper.on('virtualUpdate', () => {
@@ -347,6 +373,8 @@ const Thumb: SwiperModule = ({ swiper, extendParams, on }) => {
   on('beforeDestroy', () => {
     const thumbsSwiper = swiper.thumbs.swiper;
     if (!thumbsSwiper || thumbsSwiper.destroyed) return;
+    detachThumbsListeners();
+    thumbsSwiper.off('beforeDestroy', detachThumbsListeners);
     if (swiperCreated) {
       thumbsSwiper.destroy();
     }
