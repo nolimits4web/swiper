@@ -2,6 +2,9 @@
   overflow: visible;
 }
 .swiper-flip {
+  &.swiper-vertical > .swiper-wrapper {
+    overflow-anchor: none;
+  }
   .swiper-slide {
     pointer-events: none;
     backface-visibility: hidden;
