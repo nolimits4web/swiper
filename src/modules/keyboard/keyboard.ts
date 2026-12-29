@@ -131,13 +131,18 @@ const Keyboard: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) {
       return undefined;
     }
-    const activeElement = document.activeElement as HTMLElement | null;
+    let activeElement = document.activeElement as HTMLElement | null;
+    // For a field inside a shadow root document.activeElement is its host
+    while (activeElement?.shadowRoot?.activeElement) {
+      activeElement = activeElement.shadowRoot.activeElement as HTMLElement;
+    }
     if (
       activeElement &&
       (activeElement.isContentEditable ||
         (activeElement.nodeName &&
           (activeElement.nodeName.toLowerCase() === 'input' ||
-            activeElement.nodeName.toLowerCase() === 'textarea')))
+            activeElement.nodeName.toLowerCase() === 'textarea' ||
+            activeElement.nodeName.toLowerCase() === 'select')))
     ) {
       return undefined;
     }
