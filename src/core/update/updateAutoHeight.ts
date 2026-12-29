@@ -19,21 +19,7 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
     return swiper.slides[index];
   };
   // Find slides currently in view
-  if (swiper.params.slidesPerView === 'auto' && swiper.isHorizontal() && swiper.size > 1) {
-    // The last snap can leave a narrow slide fully visible without making it active.
-    // Use the target translation, even while the wrapper is still moving.
-    const offset = swiper.isElement ? swiper.wrapperEl.offsetLeft : 0;
-    const start = offset - swiper.translate + swiper.cssOverflowAdjustment();
-    const end = start + swiper.size;
-    // Allow for rounded offsets at either edge, as in updateSlidesProgress.
-    for (const slide of swiper.slides) {
-      const left = slide.offsetLeft;
-      if (left < end - 1 && left + slide.offsetWidth > start + 1) activeSlides.push(slide);
-    }
-  } else if (
-    swiper.params.slidesPerView !== 'auto' &&
-    (swiper.params.slidesPerView as number) > 1
-  ) {
+  if (swiper.params.slidesPerView !== 'auto' && (swiper.params.slidesPerView as number) > 1) {
     if (swiper.params.centeredSlides) {
       (swiper.visibleSlides || []).forEach((slide) => {
         activeSlides.push(slide);
@@ -49,6 +35,22 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
   } else {
     const slide = getSlideByIndex(swiper.activeIndex);
     if (slide) activeSlides.push(slide);
+    // Other slides can fit in the view too. The ones that are only partly visible don't count: with
+    // a neighbor peeking in, the height is still the one of the active slide. The translate is where
+    // the wrapper goes to, even while it is still moving.
+    if (swiper.params.slidesPerView === 'auto' && swiper.isHorizontal()) {
+      const start =
+        (swiper.isElement ? swiper.el.offsetLeft + swiper.wrapperEl.offsetLeft : 0) -
+        swiper.translate +
+        swiper.cssOverflowAdjustment();
+      swiper.slides.forEach((slideEl) => {
+        const slideStart = slideEl.offsetLeft - start;
+        // offsetLeft and offsetWidth are rounded
+        if (slideStart >= -1 && slideStart + slideEl.offsetWidth <= swiper.size + 1) {
+          activeSlides.push(slideEl);
+        }
+      });
+    }
   }
 
   // Find new height from highest slide in view

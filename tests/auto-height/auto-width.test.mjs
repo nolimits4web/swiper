@@ -1,3 +1,6 @@
+// https://github.com/nolimits4web/swiper/issues/7994: with slidesPerView: 'auto', autoHeight only
+// measured the active slide, so other slides that fit in the view were cut off when they are higher.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -17,7 +20,8 @@ globalThis.window = win;
 
 const { default: Swiper } = await import('../../dist/swiper-bundle.mjs');
 
-function mount(t, sizes, dir = 'ltr') {
+// Slides are given as [width, height], the slider is 400px wide
+function mount(t, sizes, { dir = 'ltr', ...params } = {}) {
   const el = document.createElement('div');
   el.className = 'swiper';
   el.dir = dir;
@@ -45,6 +49,7 @@ function mount(t, sizes, dir = 'ltr') {
     resizeObserver: false,
     slidesPerView: 'auto',
     autoHeight: true,
+    ...params,
   });
   t.after(() => {
     swiper.destroy();
@@ -54,7 +59,7 @@ function mount(t, sizes, dir = 'ltr') {
 }
 
 for (const dir of ['ltr', 'rtl']) {
-  test(`autoHeight includes a narrow last slide even when the previous slide stays active (${dir})`, (t) => {
+  test(`the last slide fits next to the active one (${dir})`, (t) => {
     const swiper = mount(
       t,
       [
@@ -62,7 +67,7 @@ for (const dir of ['ltr', 'rtl']) {
         [280, 80],
         [120, 160],
       ],
-      dir,
+      { dir },
     );
     assert.equal(swiper.wrapperEl.style.height, '100px');
     swiper.slideTo(2);
@@ -73,19 +78,37 @@ for (const dir of ['ltr', 'rtl']) {
   });
 }
 
-test('autoHeight excludes the slide starting at the far edge of the viewport', (t) => {
+test('all the slides that fit in the view are measured', (t) => {
   const swiper = mount(t, [
-    [180, 80],
-    [220, 120],
-    [250, 240],
+    [130, 50],
+    [130, 200],
+    [130, 80],
+    [130, 300],
   ]);
-  assert.equal(swiper.wrapperEl.style.height, '120px');
+  assert.equal(swiper.wrapperEl.style.height, '200px');
+  swiper.slideTo(1);
+  assert.equal(swiper.wrapperEl.style.height, '300px');
 });
 
-test('autoHeight includes a taller slide that is only partly in view', (t) => {
+for (const centeredSlides of [false, true]) {
+  test(`a neighbor peeking in is not measured (centeredSlides: ${centeredSlides})`, (t) => {
+    const heights = [100, 300, 100, 200];
+    const swiper = mount(
+      t,
+      heights.map((height) => [320, height]),
+      { centeredSlides },
+    );
+    heights.slice(0, 3).forEach((height, index) => {
+      swiper.slideTo(index);
+      assert.equal(swiper.wrapperEl.style.height, `${height}px`);
+    });
+  });
+}
+
+test('an active slide that is wider than the view is measured', (t) => {
   const swiper = mount(t, [
+    [500, 150],
     [300, 80],
-    [250, 160],
   ]);
-  assert.equal(swiper.wrapperEl.style.height, '160px');
+  assert.equal(swiper.wrapperEl.style.height, '150px');
 });
