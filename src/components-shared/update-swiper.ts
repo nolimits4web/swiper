@@ -1,6 +1,6 @@
 import type { Swiper, SwiperOptions } from '../core/core';
 import { setInnerHTML } from '../shared/utils';
-import { isObject } from './utils';
+import { isObject, needsNavigation, needsPagination, needsScrollbar } from './utils';
 
 export interface UpdateSwiperArgs {
   swiper: Swiper;
@@ -124,10 +124,19 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
 
   interface ModuleInstanceLike {
     destroy(): void;
-    el?: HTMLElement;
-    nextEl?: HTMLElement;
-    prevEl?: HTMLElement;
+    el?: HTMLElement | HTMLElement[] | null;
+    nextEl?: HTMLElement | HTMLElement[] | null;
+    prevEl?: HTMLElement | HTMLElement[] | null;
   }
+  // Controls from the page markup are not ours to remove, only the ones rendered in the shadow root
+  const removeOwnedElements = (target: HTMLElement | HTMLElement[] | null | undefined) => {
+    const els = Array.isArray(target) ? target : [target];
+    els.forEach((subEl) => {
+      if (subEl && typeof subEl.remove === 'function' && swiper.el?.contains(subEl)) {
+        subEl.remove();
+      }
+    });
+  };
   const destroyModule = (mod: ModuleKey) => {
     const moduleInstance = swiper[mod] as ModuleInstanceLike | undefined;
     if (!moduleInstance) return;
@@ -136,8 +145,8 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
     const currentObj = isObject(currentModule) ? currentModule : undefined;
     if (mod === 'navigation') {
       if (swiper.isElement) {
-        moduleInstance.prevEl?.remove();
-        moduleInstance.nextEl?.remove();
+        removeOwnedElements(moduleInstance.prevEl);
+        removeOwnedElements(moduleInstance.nextEl);
       }
       if (currentObj) {
         currentObj.prevEl = undefined;
@@ -147,7 +156,7 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
       moduleInstance.nextEl = undefined;
     } else {
       if (swiper.isElement) {
-        moduleInstance.el?.remove();
+        removeOwnedElements(moduleInstance.el);
       }
       if (currentObj) currentObj.el = undefined;
       moduleInstance.el = undefined;
@@ -222,7 +231,9 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
   }
 
   if (needPaginationInit && pagination) {
-    if (swiper.isElement && (!paginationEl || typeof paginationEl === 'string')) {
+    if (swiper.isElement && !needsPagination(passedParams)) {
+      paginationEl = (passedPagination as Record<string, unknown>).el as HTMLElement | string;
+    } else if (swiper.isElement && (!paginationEl || typeof paginationEl === 'string')) {
       const el = document.createElement('div') as PartAwareElement;
       el.classList.add('swiper-pagination');
       el.part.add('pagination');
@@ -238,7 +249,9 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
   }
 
   if (needScrollbarInit && scrollbar) {
-    if (swiper.isElement && (!scrollbarEl || typeof scrollbarEl === 'string')) {
+    if (swiper.isElement && !needsScrollbar(passedParams)) {
+      scrollbarEl = (passedScrollbar as Record<string, unknown>).el as HTMLElement | string;
+    } else if (swiper.isElement && (!scrollbarEl || typeof scrollbarEl === 'string')) {
       const el = document.createElement('div') as PartAwareElement;
       el.classList.add('swiper-scrollbar');
       el.part.add('scrollbar');
@@ -253,7 +266,11 @@ export function updateSwiper(args: UpdateSwiperArgs): void {
   }
 
   if (needNavigationInit && navigation) {
-    if (swiper.isElement) {
+    if (swiper.isElement && !needsNavigation(passedParams)) {
+      const { nextEl: ownNextEl, prevEl: ownPrevEl } = passedNavigation as Record<string, unknown>;
+      nextEl = ownNextEl as HTMLElement | string;
+      prevEl = ownPrevEl as HTMLElement | string;
+    } else if (swiper.isElement) {
       if (!nextEl || typeof nextEl === 'string') {
         const el = document.createElement('div') as PartAwareElement;
         el.classList.add('swiper-button-next');
