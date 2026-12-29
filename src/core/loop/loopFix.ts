@@ -269,7 +269,7 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
         const newSlideTranslate = swiper.slidesGrid[activeIndex + slidesPrepended]!;
         const diff = newSlideTranslate - currentSlideTranslate;
         if (byMousewheel) {
-          swiper.setTranslate(swiper.translate - diff);
+          swiper.setTranslate((swiper.rtlTranslate ? -swiper.translate : swiper.translate) - diff);
         } else {
           swiper.slideTo(activeIndex + Math.ceil(slidesPrepended), 0, false, true);
           if (setTranslate) {
@@ -294,7 +294,7 @@ export default function loopFix(this: Swiper, options: LoopFixOptions = {}): voi
         const newSlideTranslate = swiper.slidesGrid[activeIndex - slidesAppended]!;
         const diff = newSlideTranslate - currentSlideTranslate;
         if (byMousewheel) {
-          swiper.setTranslate(swiper.translate - diff);
+          swiper.setTranslate((swiper.rtlTranslate ? -swiper.translate : swiper.translate) - diff);
         } else {
           swiper.slideTo(activeIndex - slidesAppended, 0, false, true);
           if (setTranslate) {
