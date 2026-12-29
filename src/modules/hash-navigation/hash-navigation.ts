@@ -92,6 +92,12 @@ const decodeHash = (hash: string): string => {
 // it itself, and decoding it twice would throw on a "%" of the slide name
 const getLocationHash = (): string => document.location.hash.replace('#', '');
 
+// The hash a slide puts in the URL, or null when it has none
+const getSlideHash = (slideEl: Element): string | null => {
+  const hash = slideEl.getAttribute('data-hash');
+  return hash || slideEl.getAttribute('data-history') || hash;
+};
+
 const HashNavigation: SwiperModule = ({ swiper, extendParams, emit, on }) => {
   let initialized = false;
   extendParams({
@@ -102,7 +108,7 @@ const HashNavigation: SwiperModule = ({ swiper, extendParams, emit, on }) => {
       getSlideIndex(_s: Swiper, hash: string): number {
         const decodedHash = decodeHash(hash);
         const hasHash = (slideEl: Element): boolean => {
-          const slideHash = slideEl.getAttribute('data-hash');
+          const slideHash = getSlideHash(slideEl);
           return slideHash !== null && decodeHash(slideHash) === decodedHash;
         };
         if (isVirtualEnabled(swiper)) {
@@ -124,14 +130,17 @@ const HashNavigation: SwiperModule = ({ swiper, extendParams, emit, on }) => {
     return swiper.params.hashNavigation as HashNavigationParamsRuntime;
   }
 
-  const onHashChange = (): void => {
-    emit('hashChange');
-    const newHash = getLocationHash();
+  const getActiveSlideHash = (): string => {
     const activeSlideEl = isVirtualEnabled(swiper)
       ? swiper.slidesEl.querySelector(`[data-swiper-slide-index="${swiper.activeIndex}"]`)
       : swiper.slides[swiper.activeIndex];
-    const activeSlideHash = activeSlideEl ? activeSlideEl.getAttribute('data-hash') : '';
-    if (activeSlideHash === null || decodeHash(newHash) !== decodeHash(activeSlideHash)) {
+    return (activeSlideEl && getSlideHash(activeSlideEl)) || '';
+  };
+
+  const onHashChange = (): void => {
+    emit('hashChange');
+    const newHash = getLocationHash();
+    if (decodeHash(newHash) !== decodeHash(getActiveSlideHash())) {
       const newIndex = getParams().getSlideIndex(swiper, newHash);
       if (typeof newIndex === 'undefined' || Number.isNaN(newIndex)) return;
       swiper.slideTo(newIndex);
@@ -140,17 +149,12 @@ const HashNavigation: SwiperModule = ({ swiper, extendParams, emit, on }) => {
   const setHash = (): void => {
     const params = getParams();
     if (!initialized || !params.enabled) return;
-    const activeSlideEl = isVirtualEnabled(swiper)
-      ? swiper.slidesEl.querySelector(`[data-swiper-slide-index="${swiper.activeIndex}"]`)
-      : swiper.slides[swiper.activeIndex];
-    const activeSlideHash = activeSlideEl
-      ? activeSlideEl.getAttribute('data-hash') || activeSlideEl.getAttribute('data-history')
-      : '';
+    const activeSlideHash = getActiveSlideHash();
     if (params.replaceState && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', `#${activeSlideHash || ''}`);
+      window.history.replaceState(null, '', `#${activeSlideHash}`);
       emit('hashSet');
     } else {
-      document.location.hash = activeSlideHash || '';
+      document.location.hash = activeSlideHash;
       emit('hashSet');
     }
   };
