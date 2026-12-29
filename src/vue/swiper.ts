@@ -248,7 +248,7 @@ const Swiper = defineComponent({
       default: undefined,
     },
     controller: {
-      type: Object as PropType<SwiperOptions['controller']>,
+      type: [Boolean, Object] as PropType<SwiperOptions['controller']>,
       default: undefined,
     },
     coverflowEffect: {

@@ -23,11 +23,8 @@ const slideRef = useSwiperSlide();
 void slideRef.value.isActive;
 void slideRef.value.isNext;
 
-// `SwiperOptions` values must be accepted by the matching component props.
-type SwiperProps = InstanceType<typeof Swiper>['$props'];
-declare const options: Pick<
-  SwiperOptions,
-  'width' | 'height' | 'userAgent' | 'url' | 'swipeHandler'
->;
-const props: Pick<SwiperProps, keyof typeof options> = options;
+// A whole `SwiperOptions` object must be accepted as component props, as in
+// `<Swiper v-bind="options" />` (#8026).
+declare const options: SwiperOptions;
+const props: InstanceType<typeof Swiper>['$props'] = options;
 void props;

@@ -3,7 +3,6 @@ import { ComponentOptionsMixin, DefineComponent, PropType, Ref } from 'vue';
 import type {
   A11yOptions,
   AutoplayOptions,
-  ControllerOptions,
   CoverflowEffectOptions,
   CubeEffectOptions,
   FadeEffectOptions,
@@ -366,7 +365,7 @@ declare const Swiper: DefineComponent<
       default: undefined;
     };
     controller: {
-      type: PropType<ControllerOptions>;
+      type: PropType<SwiperOptions['controller']>;
       default: undefined;
     };
     coverflowEffect: {
