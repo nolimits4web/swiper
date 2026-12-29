@@ -1,6 +1,5 @@
-// Regression for #8240: update() on a Grid swiper initialized in a hidden (never measured)
-// container threw from updateActiveIndex(). happy-dom has no layout, so clientWidth is 0 until
-// we define it, which models the container becoming visible.
+// snapToSlideEdge counted slides hidden with `display: none` when limiting the last snap, so the
+// slider could scroll until only the last visible slide was left on screen.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
