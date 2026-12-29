@@ -56,9 +56,25 @@ const Resize: SwiperModule = ({ swiper, on, emit }) => {
     emit('orientationchange');
   };
 
+  // With autoHeight the wrapper has a height in px, so the observed container stays as is when only
+  // the slide content changes with the viewport: e.g. content in dvh units when the mobile browser
+  // shows or hides its URL bar (#7863)
+  let windowHeight = 0;
+  const windowHeightHandler = (): void => {
+    if (!swiper || swiper.destroyed || !swiper.initialized) return;
+    if (window.innerHeight === windowHeight) return;
+    windowHeight = window.innerHeight;
+    const { autoHeight, updateOnWindowResize } = swiper.params;
+    // The slides of a hidden slider have no height, and the observer reports when it is shown
+    if (!autoHeight || !updateOnWindowResize || swiper.el.offsetWidth === 0) return;
+    swiper.updateAutoHeight();
+  };
+
   on('init', () => {
     if (swiper.params.resizeObserver && typeof window.ResizeObserver !== 'undefined') {
       createObserver();
+      windowHeight = window.innerHeight;
+      window.addEventListener('resize', windowHeightHandler);
       return;
     }
     window.addEventListener('resize', resizeHandler);
@@ -68,6 +84,7 @@ const Resize: SwiperModule = ({ swiper, on, emit }) => {
   on('destroy', () => {
     removeObserver();
     window.removeEventListener('resize', resizeHandler);
+    window.removeEventListener('resize', windowHeightHandler);
     window.removeEventListener('orientationchange', orientationChangeHandler);
   });
 };
