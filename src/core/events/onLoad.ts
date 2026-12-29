@@ -12,5 +12,10 @@ export default function onLoad(this: Swiper, e: Event): void {
   ) {
     return;
   }
-  swiper.update();
+  // Several images can load before the next paint. Measure the slides only once.
+  if (swiper.__loadUpdateFrame__ !== undefined) return;
+  swiper.__loadUpdateFrame__ = window.requestAnimationFrame(() => {
+    swiper.__loadUpdateFrame__ = undefined;
+    swiper.update();
+  });
 }

@@ -90,6 +90,10 @@ function attachEvents(this: Swiper): void {
 function detachEvents(this: Swiper): void {
   const swiper = this;
   events(swiper, 'off');
+  if (swiper.__loadUpdateFrame__ !== undefined) {
+    window.cancelAnimationFrame(swiper.__loadUpdateFrame__);
+    swiper.__loadUpdateFrame__ = undefined;
+  }
 }
 
 export default {

@@ -146,6 +146,7 @@ export interface Swiper {
   __preventObserver__?: boolean;
   __loopFixInProgress__?: boolean;
   __lastEmittedRealIndex__?: number;
+  __loadUpdateFrame__?: number;
   /**
    * !INTERNAL
    */

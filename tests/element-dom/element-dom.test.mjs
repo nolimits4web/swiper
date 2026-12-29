@@ -960,6 +960,42 @@ await check('slidesPerGroupAuto: slidePrev pages evenly in loop mode', async () 
   assert.deepEqual(sequence, [4, 2, 0, 6, 4]);
 });
 
+// A burst of image loads used to measure every slide once per image (#7503).
+await check('image loads clear each preloader but update layout once per frame', async () => {
+  const { default: Swiper } = await import(dist('swiper.mjs'));
+  const host = doc.createElement('div');
+  const slide = '<div class="swiper-slide"><img><div class="swiper-lazy-preloader"></div></div>';
+  host.innerHTML = `<div class="swiper-wrapper">${slide.repeat(3)}</div>`;
+  doc.body.appendChild(host);
+  const swiper = new Swiper(host, { width: 300, height: 100, slidesPerView: 'auto' });
+  const frame = () => new Promise((resolve) => win.requestAnimationFrame(resolve));
+  let updates = 0;
+  swiper.on('update', () => {
+    updates += 1;
+  });
+  try {
+    const images = host.querySelectorAll('img');
+    images[0].dispatchEvent(new win.Event('load'));
+    images[1].dispatchEvent(new win.Event('load'));
+    images[2].dispatchEvent(new win.Event('error'));
+    assert.equal(host.querySelectorAll('.swiper-lazy-preloader').length, 0);
+    await frame();
+    assert.equal(updates, 1);
+
+    images[2].dispatchEvent(new win.Event('load'));
+    await frame();
+    assert.equal(updates, 2);
+
+    images[0].dispatchEvent(new win.Event('load'));
+    swiper.detachEvents();
+    await frame();
+    assert.equal(updates, 2, 'detaching cancels a pending update');
+  } finally {
+    swiper.destroy(true, false);
+    host.remove();
+  }
+});
+
 // Regression: https://github.com/nolimits4web/swiper/issues/8036 - autoplay start() and stop()
 // did not check `swiper.destroyed`, unlike pause(), resume() and run(). Called after destroy()
 // (e.g. from a timer that outlives the slider) they threw "Cannot set properties of undefined
