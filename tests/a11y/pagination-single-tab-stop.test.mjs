@@ -44,8 +44,8 @@ const create = (a11y, extra = {}) => {
   });
   const bullets = () => [...el.querySelectorAll('.swiper-pagination-bullet')];
   const tabIndexes = () => bullets().map((b) => b.getAttribute('tabindex'));
-  const press = (bullet, key) => {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  const press = (bullet, key, init = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
     bullet.dispatchEvent(event);
     return event;
   };
@@ -118,3 +118,33 @@ test('left and right are swapped in RTL', () => {
   swiper.destroy();
   el.remove();
 });
+
+test('arrow keys move by one slide with the Keyboard module enabled', () => {
+  const { el, swiper, bullets, press } = create(
+    { paginationSingleTabStop: true },
+    { keyboard: { enabled: true, onlyInViewport: false } },
+  );
+  const arrowRight = (target) => press(target, 'ArrowRight', { keyCode: 39 });
+  arrowRight(bullets()[0]);
+  assert.equal(swiper.activeIndex, 1);
+  assert.equal(document.activeElement, bullets()[1]);
+
+  // The Keyboard module itself still works outside of the pagination
+  arrowRight(document.body);
+  assert.equal(swiper.activeIndex, 2);
+  swiper.destroy();
+  el.remove();
+});
+
+for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+  test(`arrow keys with ${modifier} are left to the browser`, () => {
+    const { el, swiper, bullets, press } = create({ paginationSingleTabStop: true });
+    for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+      const event = press(bullets()[0], key, { [modifier]: true });
+      assert.equal(event.defaultPrevented, false);
+      assert.equal(swiper.activeIndex, 0);
+    }
+    swiper.destroy();
+    el.remove();
+  });
+}

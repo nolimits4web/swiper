@@ -116,9 +116,9 @@ export interface A11yOptions {
   wrapperLiveRegion?: boolean;
 
   /**
-   * Makes clickable pagination bullets a single tab stop. Only the active bullet is reachable
-   * with Tab; the arrow keys move to the previous or next bullet and go to its slide, and
-   * Home/End go to the first and last bullet, as in the WAI-ARIA tabbed carousel pattern
+   * When enabled, all pagination bullets take a single tab stop instead of one per bullet. Only the active bullet can be reached with the Tab key. The arrow keys move the focus to the previous or next bullet and go to its slide, continuing from the other end after the first and last one. The Home and End keys go to the first and last bullet
+   *
+   * @note works only with clickable pagination bullets (`pagination.clickable: true`)
    *
    * @default false
    */
@@ -331,6 +331,8 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
   }
 
   function onPaginationArrowKey(e: KeyboardEvent): void {
+    // Leave browser shortcuts alone, e.g. Alt + Left goes back in history
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const paginationParams = swiper.params.pagination as { bulletClass?: string } | undefined;
     const targetEl = e.target as HTMLElement;
     if (!targetEl.matches(classesToSelector(paginationParams?.bulletClass))) return;
@@ -365,6 +367,8 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
         return;
     }
     e.preventDefault();
+    // The Keyboard module listens on document and would change the slide once more
+    e.stopPropagation();
     // Wrap around, like a tab list
     nextIndex = (nextIndex + bullets.length) % bullets.length;
     const nextBulletEl = bullets[nextIndex];
