@@ -35,6 +35,22 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
   } else {
     const slide = getSlideByIndex(swiper.activeIndex);
     if (slide) activeSlides.push(slide);
+    // Other slides can fit in the view too. The ones that are only partly visible don't count: with
+    // a neighbor peeking in, the height is still the one of the active slide. The translate is where
+    // the wrapper goes to, even while it is still moving.
+    if (swiper.params.slidesPerView === 'auto' && swiper.isHorizontal()) {
+      const start =
+        (swiper.isElement ? swiper.el.offsetLeft + swiper.wrapperEl.offsetLeft : 0) -
+        swiper.translate +
+        swiper.cssOverflowAdjustment();
+      swiper.slides.forEach((slideEl) => {
+        const slideStart = slideEl.offsetLeft - start;
+        // offsetLeft and offsetWidth are rounded
+        if (slideStart >= -1 && slideStart + slideEl.offsetWidth <= swiper.size + 1) {
+          activeSlides.push(slideEl);
+        }
+      });
+    }
   }
 
   // Find new height from highest slide in view
