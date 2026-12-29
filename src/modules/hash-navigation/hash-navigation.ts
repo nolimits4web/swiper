@@ -147,7 +147,7 @@ const HashNavigation: SwiperModule = ({ swiper, extendParams, emit, on }) => {
       ? activeSlideEl.getAttribute('data-hash') || activeSlideEl.getAttribute('data-history')
       : '';
     if (params.replaceState && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', `#${activeSlideHash}` || '');
+      window.history.replaceState(null, '', `#${activeSlideHash || ''}`);
       emit('hashSet');
     } else {
       document.location.hash = activeSlideHash || '';
