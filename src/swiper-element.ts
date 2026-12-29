@@ -313,6 +313,7 @@ class SwiperSlide extends ClassToExtend {
   // type-only for the same reason as in SwiperContainer (`lazy="false"` must stay an attribute)
   declare lazy?: boolean;
   declare swiperLoopMoveDOM?: boolean;
+  private rendered = false;
 
   constructor() {
     super();
@@ -322,13 +323,17 @@ class SwiperSlide extends ClassToExtend {
   render(): void {
     const lazy =
       this.lazy || this.getAttribute('lazy') === '' || this.getAttribute('lazy') === 'true';
-    addStyle(this.shadowRoot!, SwiperSlideCSS);
-    this.shadowRoot!.appendChild(document.createElement('slot'));
-    if (lazy) {
+    const shadowRoot = this.shadowRoot!;
+    if (!this.rendered) {
+      addStyle(shadowRoot, SwiperSlideCSS);
+      shadowRoot.appendChild(document.createElement('slot'));
+      this.rendered = true;
+    }
+    if (lazy && !shadowRoot.querySelector('.swiper-lazy-preloader')) {
       const lazyDiv = document.createElement('div') as PartAware;
       lazyDiv.classList.add('swiper-lazy-preloader');
       lazyDiv.part.add('preloader');
-      this.shadowRoot!.appendChild(lazyDiv);
+      shadowRoot.appendChild(lazyDiv);
     }
   }
 
@@ -337,7 +342,7 @@ class SwiperSlide extends ClassToExtend {
   }
 
   connectedCallback(): void {
-    if (this.swiperLoopMoveDOM) {
+    if (this.swiperLoopMoveDOM && this.rendered) {
       return;
     }
     this.initialize();
