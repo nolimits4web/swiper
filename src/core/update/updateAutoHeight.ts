@@ -1,4 +1,5 @@
 import type { Swiper } from '../core';
+import { getSlidesStart } from './updateSlidesOffset';
 
 export default function updateAutoHeight(this: Swiper, speed?: number | boolean): void {
   const swiper = this;
@@ -39,10 +40,7 @@ export default function updateAutoHeight(this: Swiper, speed?: number | boolean)
     // a neighbor peeking in, the height is still the one of the active slide. The translate is where
     // the wrapper goes to, even while it is still moving.
     if (swiper.params.slidesPerView === 'auto' && swiper.isHorizontal()) {
-      const start =
-        (swiper.isElement ? swiper.el.offsetLeft + swiper.wrapperEl.offsetLeft : 0) -
-        swiper.translate +
-        swiper.cssOverflowAdjustment();
+      const start = getSlidesStart(swiper) - swiper.translate + swiper.cssOverflowAdjustment();
       swiper.slides.forEach((slideEl) => {
         const slideStart = slideEl.offsetLeft - start;
         // offsetLeft and offsetWidth are rounded
