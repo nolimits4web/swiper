@@ -103,15 +103,20 @@ export default function updateActiveIndex(this: Swiper, newActiveIndex?: number)
   } else if (gridEnabled) {
     const firstSlideInColumn = swiper.slides.find(
       (slideEl) => (slideEl as GridSlideEl).column === activeIndex,
-    )!;
-    let activeSlideIndex = parseInt(
-      firstSlideInColumn.getAttribute('data-swiper-slide-index')!,
-      10,
     );
-    if (Number.isNaN(activeSlideIndex)) {
-      activeSlideIndex = Math.max(swiper.slides.indexOf(firstSlideInColumn), 0);
+    if (firstSlideInColumn) {
+      let activeSlideIndex = parseInt(
+        firstSlideInColumn.getAttribute('data-swiper-slide-index')!,
+        10,
+      );
+      if (Number.isNaN(activeSlideIndex)) {
+        activeSlideIndex = Math.max(swiper.slides.indexOf(firstSlideInColumn), 0);
+      }
+      realIndex = Math.floor(activeSlideIndex / params.grid!.rows!);
+    } else {
+      // There is no such column, e.g. all the slides were removed
+      realIndex = activeIndex;
     }
-    realIndex = Math.floor(activeSlideIndex / params.grid!.rows!);
   } else if (swiper.slides[activeIndex]) {
     const slideIndex = swiper.slides[activeIndex]!.getAttribute('data-swiper-slide-index');
     if (slideIndex) {
