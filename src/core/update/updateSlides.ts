@@ -233,9 +233,9 @@ export default function updateSlides(this: Swiper): void {
       !params.loop &&
       (params.slidesPerView === 'auto' || isFractionalSlidesPerView);
 
-    // Calculate the last allowed snap index when snapToSlideEdge is enabled
-    // This ensures minimum slides are visible at the end
-    let lastAllowedSnapIndex = snapGrid.length;
+    // The furthest position the slider can snap to: the end of the scrollable area or, with
+    // snapToSlideEdge, the slide (grid column) that leaves the minimum of slides visible at the end
+    let lastSnap = swiper.virtualSize - swiperSize;
     if (shouldSnapToSlideEdge) {
       let minVisibleSlides: number;
       if (params.slidesPerView === 'auto') {
@@ -254,33 +254,23 @@ export default function updateSlides(this: Swiper): void {
       } else {
         minVisibleSlides = Math.floor(params.slidesPerView as number);
       }
-      lastAllowedSnapIndex = Math.max(slidesSizesGrid.length - minVisibleSlides, 0);
+      const rows = gridEnabled ? params.grid!.rows! : 1;
+      const columnsLength = Math.ceil(slidesSizesGrid.length / rows);
+      lastSnap = slidesGrid[Math.max(columnsLength - minVisibleSlides, 0)] ?? 0;
     }
 
     const newSlidesGrid: number[] = [];
     for (let i = 0; i < snapGrid.length; i += 1) {
       let slidesGridItem = snapGrid[i]!;
       if (params.roundLengths) slidesGridItem = Math.floor(slidesGridItem);
-      if (shouldSnapToSlideEdge) {
-        // When snapToSlideEdge is enabled, only keep snaps up to lastAllowedSnapIndex
-        if (i <= lastAllowedSnapIndex) {
-          newSlidesGrid.push(slidesGridItem);
-        }
-      } else if (snapGrid[i]! <= swiper.virtualSize - swiperSize) {
-        // When snapToSlideEdge is disabled, keep snaps that fit within scrollable area
+      if (snapGrid[i]! <= lastSnap) {
         newSlidesGrid.push(slidesGridItem);
       }
     }
     snapGrid = newSlidesGrid;
 
-    if (
-      Math.floor(swiper.virtualSize - swiperSize) - Math.floor(snapGrid[snapGrid.length - 1]!) >
-      1
-    ) {
-      // Only add edge-aligned snap if snapToSlideEdge is not enabled
-      if (!shouldSnapToSlideEdge) {
-        snapGrid.push(swiper.virtualSize - swiperSize);
-      }
+    if (Math.floor(lastSnap) - Math.floor(snapGrid[snapGrid.length - 1]!) > 1) {
+      snapGrid.push(lastSnap);
     }
   }
   if (isVirtual && params.loop) {
