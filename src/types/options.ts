@@ -131,7 +131,7 @@ export interface SwiperOptions {
   height?: number | null;
 
   /**
-   * Set to `true` and slider wrapper will adapt its height to the height of the currently active slide
+   * Set to `true` and slider wrapper will adapt its height to the height of the currently active slide. When several slides are in view, the highest one is used. With `slidesPerView: 'auto'`, slides that are only partly visible are not taken into account
    *
    * @default false
    */
