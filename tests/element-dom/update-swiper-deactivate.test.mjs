@@ -153,6 +153,92 @@ function createElementContainer(attrs = {}) {
   host.remove();
 }
 
+// 3. Activating a module again must use the controls it was given, not render the built-in ones
+//    next to them.
+{
+  // happy-dom has no layout, so the size has to be given
+  const size = { width: '300', height: '100', speed: '0' };
+  const clicksTo = (elem, button) => {
+    elem.swiper.slideTo(0, 0);
+    button.click();
+    return elem.swiper.activeIndex;
+  };
+  const host = doc.createElement('div');
+  host.innerHTML = `
+    <button class="own-prev"></button>
+    <button class="own-next"></button>
+    <div class="own-pagination"></div>
+    <div class="own-scrollbar"></div>
+  `;
+  doc.body.appendChild(host);
+  const find = (name) => host.querySelector(`.own-${name}`);
+  const assertOwnControls = (elem, label) => {
+    assert.equal(clicksTo(elem, find('next')), 1, `${label}: own next button works`);
+    assert.equal(find('pagination').children.length, 3, `${label}: own pagination has bullets`);
+    assert.equal(elem.swiper.pagination.el, find('pagination'), `${label}: own pagination`);
+    assert.equal(elem.swiper.scrollbar.el, find('scrollbar'), `${label}: own scrollbar`);
+    const builtIn =
+      '.swiper-button-next, .swiper-button-prev, .swiper-pagination, .swiper-scrollbar';
+    assert.equal(elem.shadowRoot.querySelector(builtIn), null, `${label}: no built-in controls`);
+  };
+
+  // Given as attributes
+  const elem = createElementContainer({
+    ...size,
+    'navigation-prev-el': '.own-prev',
+    'navigation-next-el': '.own-next',
+    'pagination-el': '.own-pagination',
+    'scrollbar-el': '.own-scrollbar',
+  });
+  assertOwnControls(elem, 'initially');
+  for (const round of ['first', 'second']) {
+    elem.navigation = false;
+    elem.pagination = false;
+    elem.scrollbar = false;
+    assert.equal(clicksTo(elem, find('next')), 0, 'own next button is disconnected');
+    elem.navigation = true;
+    elem.pagination = true;
+    elem.scrollbar = true;
+    assertOwnControls(elem, `activated the ${round} time`);
+  }
+  elem.remove();
+
+  // Given as props after init, as selectors and as elements
+  for (const control of [(name) => `.own-${name}`, find]) {
+    const late = createElementContainer(size);
+    late.navigation = { prevEl: control('prev'), nextEl: control('next') };
+    late.pagination = { el: control('pagination') };
+    late.scrollbar = { el: control('scrollbar') };
+    assertOwnControls(late, 'set after init');
+    late.remove();
+  }
+
+  // Only one of the buttons
+  const single = createElementContainer({ ...size, 'navigation-next-el': '.own-next' });
+  single.navigation = false;
+  single.navigation = true;
+  assert.equal(clicksTo(single, find('next')), 1);
+  assert.equal(single.shadowRoot.querySelector('.swiper-button-prev'), null);
+  single.remove();
+
+  // The built-in controls are still rendered when none are given
+  const builtIn = createElementContainer({ ...size, navigation: 'true' });
+  for (const [value, enabled] of [
+    [false, false],
+    [true, true],
+    [{ enabled: false }, false],
+    [{ enabled: true }, true],
+  ]) {
+    builtIn.navigation = value;
+    const buttons = builtIn.shadowRoot.querySelectorAll('.swiper-button-next');
+    assert.equal(buttons.length, enabled ? 1 : 0);
+    if (enabled) assert.equal(clicksTo(builtIn, buttons[0]), 1);
+  }
+  builtIn.remove();
+  host.remove();
+}
+
 console.log(
   '  ok  updateSwiper deactivates navigation/pagination/scrollbar safely across multiple Swipers',
 );
+console.log('  ok  updateSwiper activates modules again with the controls they were given');
