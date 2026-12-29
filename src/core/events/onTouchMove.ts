@@ -67,10 +67,12 @@ export default function onTouchMove(
 
   const pageX = targetTouch.pageX;
   const pageY = targetTouch.pageY;
-  // Browsers can fire a pointermove that doesn't move right after pointerdown, e.g. Chrome when the
-  // same click focuses the window (https://issues.chromium.org/issues/41458793). It must not cancel
-  // the click.
-  const hasMoved = pageX !== touches.startX || pageY !== touches.startY;
+  // A pointermove must not cancel the click when the pointer only trembled, or didn't move at all:
+  // Chrome fires one right after pointerdown when the same click focuses the window
+  // (https://issues.chromium.org/issues/41458793). The distance allowed is the threshold, from 1px to
+  // 5px: with a large threshold a long move is still not a click.
+  const distance = Math.hypot(pageX - (data.pressX ?? pageX), pageY - (data.pressY ?? pageY));
+  const hasMoved = distance >= Math.min(Math.max(params.threshold ?? 0, 1), 5);
 
   if (e.preventedByNestedSwiper) {
     touches.startX = pageX;

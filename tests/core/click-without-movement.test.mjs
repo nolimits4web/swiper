@@ -1,10 +1,12 @@
-// Regression test for clicks cancelled by a pointermove that doesn't move (#8039).
+// Regression test for clicks cancelled by a pointer that didn't move or only trembled (#8039).
 //
 // Chrome can fire a pointermove at the pointerdown position, for example when the same click also
 // focuses the browser window (https://issues.chromium.org/issues/41458793). onTouchMove() treated
 // any pointermove on a focused button or input, or on any element while allowTouchMove is false,
 // as a drag: it set allowClick to false, so onClick() called preventDefault() on the click (no form
 // submit, no link navigation) and Swiper didn't emit its own `click` event.
+//
+// The press is still a click while the pointer moves less than `threshold`, limited to 1-5px.
 
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
@@ -67,17 +69,23 @@ function pointer(type, x, y = 50) {
   return event;
 }
 
-// Press on the control, move the pointer to moveX, release, and return the click that follows.
-function clickWithMove(control, moveX) {
+// Press on the control, move the pointer by each of the offsets, release, and return whether the
+// click that follows was kept.
+function click(control, offsets) {
+  let swiperClicks = 0;
+  swiper.on('click', () => {
+    swiperClicks += 1;
+  });
   const down = pointer('pointerdown', 50);
   control.dispatchEvent(down);
   // The browser focuses a button on mousedown unless Swiper prevented it.
   if (!down.defaultPrevented && control.tagName === 'BUTTON') control.focus();
-  control.dispatchEvent(pointer('pointermove', moveX));
-  control.dispatchEvent(pointer('pointerup', moveX));
-  const click = new win.MouseEvent('click', { bubbles: true, cancelable: true });
-  control.dispatchEvent(click);
-  return click;
+  offsets.forEach((offset) => control.dispatchEvent(pointer('pointermove', 50 + offset)));
+  control.dispatchEvent(pointer('pointerup', 50 + offsets.at(-1)));
+  const event = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+  control.dispatchEvent(event);
+  assert.equal(swiperClicks, event.defaultPrevented ? 0 : 1, 'Swiper click event');
+  return !event.defaultPrevented;
 }
 
 afterEach(() => {
@@ -85,38 +93,36 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-test('a pointermove without movement keeps the click on a focused button', () => {
-  createSwiper('button');
-  let clicks = 0;
-  swiper.on('click', () => {
-    clicks += 1;
-  });
-  const button = swiper.slides[0].querySelector('button');
-  const click = clickWithMove(button, 50);
-  assert.equal(document.activeElement, button);
-  assert.equal(click.defaultPrevented, false);
-  assert.equal(clicks, 1);
-});
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-test('dragging on a focused button still cancels the click', () => {
-  createSwiper('button');
-  const click = clickWithMove(swiper.slides[0].querySelector('button'), 80);
-  assert.equal(click.defaultPrevented, true);
-});
-
-test('a pointermove without movement keeps the click on a link when allowTouchMove is false', () => {
-  createSwiper('a', { allowTouchMove: false });
-  let clicks = 0;
-  swiper.on('click', () => {
-    clicks += 1;
-  });
-  const click = clickWithMove(swiper.slides[0].querySelector('a'), 50);
-  assert.equal(click.defaultPrevented, false);
-  assert.equal(clicks, 1);
-});
-
-test('dragging on a link still cancels the click when allowTouchMove is false', () => {
-  createSwiper('a', { allowTouchMove: false });
-  const click = clickWithMove(swiper.slides[0].querySelector('a'), 80);
-  assert.equal(click.defaultPrevented, true);
-});
+for (const [name, tagName, params] of [
+  ['focused button', 'button', {}],
+  ['link with allowTouchMove: false', 'a', { allowTouchMove: false }],
+]) {
+  for (const [move, offsets, threshold, isClick] of [
+    ['no movement', [0], 5, true],
+    ['1px', [1], 5, true],
+    ['4px', [2, 4], 5, true],
+    ['4px and back', [4, 0], 5, true],
+    ['5px', [5], 5, false],
+    ['30px', [10, 20, 30], 5, false],
+    ['30px in steps of 1px', range(1, 30), 5, false],
+    ['100px and back', [50, 100, 50, 0], 5, false],
+    // The threshold is respected from 1px to 5px
+    ['no movement', [0], 0, true],
+    ['0.5px', [0.5], 0, true],
+    ['1px', [1], 0, false],
+    ['2px', [2], 3, true],
+    ['3px', [3], 3, false],
+    ['4px', [4], 100, true],
+    ['50px', [25, 50], 100, false],
+  ]) {
+    test(`${name}, threshold ${threshold}: ${move} is ${isClick ? 'a click' : 'not a click'}`, () => {
+      createSwiper(tagName, { ...params, threshold });
+      const control = swiper.slides[0].querySelector(tagName);
+      assert.equal(click(control, offsets), isClick);
+      // The next press starts over
+      assert.equal(click(control, [0]), true);
+    });
+  }
+}
