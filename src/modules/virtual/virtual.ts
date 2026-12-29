@@ -500,7 +500,8 @@ const Virtual: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     let numberOfNewSlides = 1;
 
     if (Array.isArray(slides)) {
-      for (let i = 0; i < slides.length; i += 1) {
+      // unshift in reverse, so the slides keep their given order at the beginning
+      for (let i = slides.length - 1; i >= 0; i -= 1) {
         if (slides[i]) swiper.virtual.slides.unshift(slides[i]);
       }
       newActiveIndex = activeIndex + slides.length;

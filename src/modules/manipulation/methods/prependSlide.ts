@@ -23,7 +23,8 @@ export default function prependSlide(this: Swiper, slides: SlideInput): void {
     }
   };
   if (Array.isArray(slides)) {
-    for (let i = 0; i < slides.length; i += 1) {
+    // prepend in reverse, so the slides keep their given order at the beginning
+    for (let i = slides.length - 1; i >= 0; i -= 1) {
       const slide = slides[i];
       if (slide) prependElement(slide);
     }
