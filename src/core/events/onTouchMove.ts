@@ -128,15 +128,18 @@ export default function onTouchMove(
   ) {
     (document.activeElement as HTMLElement).blur();
   }
-  if (document.activeElement) {
-    if (
-      e.target === document.activeElement &&
-      (e.target as Element).matches(data.focusableElements)
-    ) {
-      if (hasMoved) {
-        data.isMoved = true;
-        swiper.allowClick = false;
-      }
+  if (
+    e.target === document.activeElement &&
+    (e.target as Element).matches(data.focusableElements)
+  ) {
+    if (!hasMoved) return;
+    swiper.allowClick = false;
+    // Dragging inside a focused field selects its text. A button has nothing to drag, so a slide that
+    // is a button (e.g. a thumbnail) is swiped like any other when it has focus.
+    if ((e.target as Element).nodeName !== 'BUTTON') {
+      // If the pointer leaves the field, the swipe starts from there
+      touches.startX = pageX;
+      touches.startY = pageY;
       return;
     }
   }
