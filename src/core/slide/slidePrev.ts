@@ -7,7 +7,8 @@ export default function slidePrev(
   internal?: boolean,
 ): boolean | Swiper {
   const swiper = this;
-  const { params, snapGrid, slidesGrid, rtlTranslate, enabled, animating } = swiper;
+  const { params, rtlTranslate, enabled, animating } = swiper;
+  let { snapGrid, slidesGrid } = swiper;
   if (!enabled || swiper.destroyed) return swiper;
   if (typeof speed === 'undefined') {
     speed = swiper.params.speed;
@@ -18,8 +19,15 @@ export default function slidePrev(
   if (params.loop) {
     if (animating && !isVirtual && params.loopPreventsSliding) return false;
 
+    const { activeIndex } = swiper;
     swiper.loopFix({ direction: 'prev' });
     swiper._clientLeft = swiper.wrapperEl.clientLeft;
+    // With slidesPerView: 'auto' loopFix() rebuilds the grids. When it moves slides, activeIndex
+    // and the translate change too, otherwise the translate still belongs to the old grids (#8101)
+    if (swiper.activeIndex !== activeIndex) {
+      snapGrid = swiper.snapGrid;
+      slidesGrid = swiper.slidesGrid;
+    }
   }
   const translate = rtlTranslate ? swiper.translate : -swiper.translate;
 
