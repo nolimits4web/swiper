@@ -6,6 +6,7 @@
  * declarations resolve and are shaped correctly: the components are usable
  * values, and the composables return the documented reactive refs.
  */
+import type { SwiperOptions } from 'swiper/types';
 import { Swiper, SwiperSlide, useSwiper, useSwiperSlide } from 'swiper/vue';
 
 // Components are exported as defined component values.
@@ -21,3 +22,9 @@ swiperRef.value.slideNext();
 const slideRef = useSwiperSlide();
 void slideRef.value.isActive;
 void slideRef.value.isNext;
+
+// A whole `SwiperOptions` object must be accepted as component props, as in
+// `<Swiper v-bind="options" />` (#8026).
+declare const options: SwiperOptions;
+const props: InstanceType<typeof Swiper>['$props'] = options;
+void props;
