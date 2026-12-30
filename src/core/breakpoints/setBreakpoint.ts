@@ -1,10 +1,6 @@
 import { extend } from '../../shared/utils';
 import type { Swiper, SwiperOptions } from '../core';
 
-const isGridEnabled = (swiper: Swiper, params: SwiperOptions): boolean => {
-  return !!(swiper.grid && params.grid && params.grid.rows! > 1);
-};
-
 export default function setBreakpoint(this: Swiper): void {
   const swiper = this;
   const { realIndex, initialized, params, el } = swiper;
@@ -34,28 +30,24 @@ export default function setBreakpoint(this: Swiper): void {
     breakpoint in breakpointsRecord ? breakpointsRecord[breakpoint] : undefined;
   const breakpointParams: SwiperOptions = breakpointOnlyParams || swiper.originalParams;
 
-  const wasMultiRow = isGridEnabled(swiper, params);
-  const isMultiRow = isGridEnabled(swiper, breakpointParams);
+  // What the breakpoint doesn't set stays as it is, so compare with the merged values
+  const gridParams = { ...params.grid, ...breakpointParams.grid };
+  const isMultiRow = !!swiper.grid && (gridParams.rows ?? 1) > 1;
+  const isGridColumn = isMultiRow && gridParams.fill === 'column';
+  const gridClass = `${params.containerModifierClass}grid`;
+  const gridColumnClass = `${gridClass}-column`;
 
-  const wasGrabCursor = swiper.params.grabCursor;
-  const isGrabCursor = breakpointParams.grabCursor;
+  const wasGrabCursor = params.grabCursor;
+  const isGrabCursor = breakpointParams.grabCursor ?? wasGrabCursor;
 
   const wasEnabled = params.enabled;
 
-  if (wasMultiRow && !isMultiRow) {
-    el.classList.remove(
-      `${params.containerModifierClass}grid`,
-      `${params.containerModifierClass}grid-column`,
-    );
-    swiper.emitContainerClasses();
-  } else if (!wasMultiRow && isMultiRow) {
-    el.classList.add(`${params.containerModifierClass}grid`);
-    if (
-      (breakpointParams.grid!.fill && breakpointParams.grid!.fill === 'column') ||
-      (!breakpointParams.grid!.fill && params.grid!.fill === 'column')
-    ) {
-      el.classList.add(`${params.containerModifierClass}grid-column`);
-    }
+  if (
+    el.classList.contains(gridClass) !== isMultiRow ||
+    el.classList.contains(gridColumnClass) !== isGridColumn
+  ) {
+    el.classList.toggle(gridClass, isMultiRow);
+    el.classList.toggle(gridColumnClass, isGridColumn);
     swiper.emitContainerClasses();
   }
   if (wasGrabCursor && !isGrabCursor) {
