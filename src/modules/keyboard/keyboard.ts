@@ -113,19 +113,12 @@ const Keyboard: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     const isArrowRight = kc === 39;
     const isArrowUp = kc === 38;
     const isArrowDown = kc === 40;
+    const isForward = isPageDown || (swiper.isHorizontal() ? isArrowRight : isArrowDown);
+    const isBackward = isPageUp || (swiper.isHorizontal() ? isArrowLeft : isArrowUp);
+    const isNext = rtl ? isBackward : isForward;
+    const isPrev = rtl ? isForward : isBackward;
     // Directions locks
-    if (
-      !swiper.allowSlideNext &&
-      ((swiper.isHorizontal() && isArrowRight) ||
-        (swiper.isVertical() && isArrowDown) ||
-        isPageDown)
-    ) {
-      return false;
-    }
-    if (
-      !swiper.allowSlidePrev &&
-      ((swiper.isHorizontal() && isArrowLeft) || (swiper.isVertical() && isArrowUp) || isPageUp)
-    ) {
+    if ((!swiper.allowSlideNext && isNext) || (!swiper.allowSlidePrev && isPrev)) {
       return false;
     }
     if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) {
@@ -186,17 +179,13 @@ const Keyboard: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       if (isPageUp || isPageDown || isArrowLeft || isArrowRight) {
         if (e.cancelable) e.preventDefault();
       }
-      if (((isPageDown || isArrowRight) && !rtl) || ((isPageUp || isArrowLeft) && rtl))
-        swiper.slideNext(speed);
-      if (((isPageUp || isArrowLeft) && !rtl) || ((isPageDown || isArrowRight) && rtl))
-        swiper.slidePrev(speed);
     } else {
       if (isPageUp || isPageDown || isArrowUp || isArrowDown) {
         if (e.cancelable) e.preventDefault();
       }
-      if (isPageDown || isArrowDown) swiper.slideNext(speed);
-      if (isPageUp || isArrowUp) swiper.slidePrev(speed);
     }
+    if (isNext) swiper.slideNext(speed);
+    if (isPrev) swiper.slidePrev(speed);
     emit('keyPress', kc);
     return undefined;
   }

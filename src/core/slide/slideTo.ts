@@ -71,17 +71,18 @@ export default function slideTo(
   }
   // Directions locks
   if (swiper.initialized && slideIndex !== activeIndex) {
+    // swiper.translate is positive in RTL, while translate here is always negative
+    const currentTranslate = rtl ? -swiper.translate : swiper.translate;
     if (
       !swiper.allowSlideNext &&
-      (rtl
-        ? translate > swiper.translate && translate > swiper.minTranslate()
-        : translate < swiper.translate && translate < swiper.minTranslate())
+      translate < currentTranslate &&
+      translate < swiper.minTranslate()
     ) {
       return false;
     }
     if (
       !swiper.allowSlidePrev &&
-      translate > swiper.translate &&
+      translate > currentTranslate &&
       translate > swiper.maxTranslate()
     ) {
       if ((activeIndex || 0) !== slideIndex) {
