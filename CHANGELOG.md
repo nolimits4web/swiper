@@ -1,5 +1,50 @@
 # Changelog
 
+# [14.6.0](https://github.com/nolimits4web/Swiper/compare/v14.5.0...v14.6.0) (2026-12-30)
+
+### Bug Fixes
+
+* **a11y:** set up the pagination and navigation enabled after init ([a021835](https://github.com/nolimits4web/Swiper/commit/a0218351998141c8e92eca82e9e9ab9db00c8262)), closes [#8332](https://github.com/nolimits4web/Swiper/issues/8332)
+* **a11y:** skip focus scrolling after destroy ([#8303](https://github.com/nolimits4web/Swiper/issues/8303)) ([e41eea2](https://github.com/nolimits4web/Swiper/commit/e41eea25adb9dd4755542b15ac568a4c8d280fb1)), closes [#8301](https://github.com/nolimits4web/Swiper/issues/8301)
+* **core:** blank slide when loop slide list shrinks below current index ([#8291](https://github.com/nolimits4web/Swiper/issues/8291)) ([5bd768f](https://github.com/nolimits4web/Swiper/commit/5bd768f5a9e408b49eb5e57e34a8b92ec0a75801)), closes [#8062](https://github.com/nolimits4web/Swiper/issues/8062)
+* **core:** don't cancel a click when the pointer barely moves ([#8300](https://github.com/nolimits4web/Swiper/issues/8300)) ([f9928ef](https://github.com/nolimits4web/Swiper/commit/f9928efd660abaf3f5ebb8cdf500bf8d3e017ae8)), closes [#8039](https://github.com/nolimits4web/Swiper/issues/8039)
+* **core:** don't create a GPU layer for every slide on iOS and Android ([2c60e78](https://github.com/nolimits4web/Swiper/commit/2c60e7874ed3596c56266c00a03bbe527b482180)), closes [#8316](https://github.com/nolimits4web/Swiper/issues/8316)
+* **core:** don't keep a NaN translate when a centered slider starts hidden ([#8311](https://github.com/nolimits4web/Swiper/issues/8311)) ([9161595](https://github.com/nolimits4web/Swiper/commit/91615951bde3a87527d9ef4292a12454f95c6aeb)), closes [#7217](https://github.com/nolimits4web/Swiper/issues/7217)
+* **core:** don't skip slides going back in a loop with slidesPerView auto ([#8317](https://github.com/nolimits4web/Swiper/issues/8317)) ([a3840fa](https://github.com/nolimits4web/Swiper/commit/a3840fa8917591b307ec5daa259b8dca6a6f8f71)), closes [#8101](https://github.com/nolimits4web/Swiper/issues/8101)
+* **core:** don't throw when slides are removed from a grid slider ([da4e0eb](https://github.com/nolimits4web/Swiper/commit/da4e0eb073e229db6e8d5593ccca1e537674f9af))
+* **core:** ignore hidden slides when limiting snapToSlideEdge snaps ([#8280](https://github.com/nolimits4web/Swiper/issues/8280)) ([cdddf63](https://github.com/nolimits4web/Swiper/commit/cdddf638874debd0fc003f4a0e0d02006cbeefab))
+* **core:** keep fully-visible class on slides flush with an edge ([#8297](https://github.com/nolimits4web/Swiper/issues/8297)) ([5c7489d](https://github.com/nolimits4web/Swiper/commit/5c7489d123956440557b396e15d474fe3d884cce)), closes [#8295](https://github.com/nolimits4web/Swiper/issues/8295)
+* **core:** keep grid and grabCursor when a breakpoint doesn't set them ([6f7179a](https://github.com/nolimits4web/Swiper/commit/6f7179afae4c9558790a1b5a9de6a8be71344368)), closes [#8335](https://github.com/nolimits4web/Swiper/issues/8335)
+* **core:** keep the position when dragging slides that are focused buttons ([2b9d3e3](https://github.com/nolimits4web/Swiper/commit/2b9d3e31ca94779664e84809ccd0773d1d2e6b08))
+* **core:** keep the wheel position in RTL loop + freeMode when loopFix moves slides ([#8292](https://github.com/nolimits4web/Swiper/issues/8292)) ([40f0568](https://github.com/nolimits4web/Swiper/commit/40f0568b14e81d5a88503654eba5bf213b5b2c3c)), closes [#7797](https://github.com/nolimits4web/Swiper/issues/7797)
+* **core:** limit snapToSlideEdge snaps with grid and slidesPerGroup ([59780e0](https://github.com/nolimits4web/Swiper/commit/59780e0187a19f1133884f183365953877230d86))
+* **core:** make allowSlideNext and allowSlidePrev work in RTL ([d7fa980](https://github.com/nolimits4web/Swiper/commit/d7fa980e3e96eb149c7d2b3264416f6806dd4a71)), closes [#8334](https://github.com/nolimits4web/Swiper/issues/8334)
+* **core:** prevent once() and off() from skipping adjacent listeners ([#8299](https://github.com/nolimits4web/Swiper/issues/8299)) ([657eb47](https://github.com/nolimits4web/Swiper/commit/657eb47c46bee8b8b5a1b7e86df2cbc4ca410354)), closes [#8298](https://github.com/nolimits4web/Swiper/issues/8298)
+* **core:** re-measure autoHeight when the viewport height changes ([#8296](https://github.com/nolimits4web/Swiper/issues/8296)) ([6e239fa](https://github.com/nolimits4web/Swiper/commit/6e239fab0f645d4ba0aaf9ab6c47eb051662d0f5)), closes [#7863](https://github.com/nolimits4web/Swiper/issues/7863)
+* **core:** respect swipeHandler when it is an HTML element ([82c189a](https://github.com/nolimits4web/Swiper/commit/82c189a7cf9412edcf744b49ec8c85d6b6b23b3f))
+* **core:** size autoHeight to visible auto-width slides ([#8307](https://github.com/nolimits4web/Swiper/issues/8307)) ([1c6dde7](https://github.com/nolimits4web/Swiper/commit/1c6dde736da4521bbcb73b003307703238d58043)), closes [#7994](https://github.com/nolimits4web/Swiper/issues/7994)
+* **effect-fade:** don't scroll the page when a vertical fade loops ([#8330](https://github.com/nolimits4web/Swiper/issues/8330)) ([9b66068](https://github.com/nolimits4web/Swiper/commit/9b66068cbddf29e15c9eb84412b86b3a999d5c47)), closes [#8078](https://github.com/nolimits4web/Swiper/issues/8078)
+* **effect-flip:** don't scroll the page when a vertical flip loops ([36a542c](https://github.com/nolimits4web/Swiper/commit/36a542c809e655161792ff20e4d90b68ee7388dc)), closes [#8330](https://github.com/nolimits4web/Swiper/issues/8330)
+* **element:** don't count the container padding in slide offsets ([98f479e](https://github.com/nolimits4web/Swiper/commit/98f479e514c325411a745698c77f855067636fe4))
+* **element:** parse module attributes that repeat the module name ([b285c15](https://github.com/nolimits4web/Swiper/commit/b285c154827cbb3c7d2ffd149fe22b1632ef3de7)), closes [#8289](https://github.com/nolimits4web/Swiper/issues/8289)
+* **element:** render slides moved during loop initialization ([#8279](https://github.com/nolimits4web/Swiper/issues/8279)) ([2cb597c](https://github.com/nolimits4web/Swiper/commit/2cb597c953dcb4eb66d5716e0d08af08a0e7e26e)), closes [#8125](https://github.com/nolimits4web/Swiper/issues/8125) [#8092](https://github.com/nolimits4web/Swiper/issues/8092)
+* **element:** safely remove only owned module elements in updateSwiper ([#8285](https://github.com/nolimits4web/Swiper/issues/8285)) ([b880e8e](https://github.com/nolimits4web/Swiper/commit/b880e8eb5299d5b3f6500d1178ab05eefb888639)), closes [#8129](https://github.com/nolimits4web/Swiper/issues/8129)
+* **hash-navigation:** clear the hash with replaceState on a slide without data-hash ([#8281](https://github.com/nolimits4web/Swiper/issues/8281)) ([1107d89](https://github.com/nolimits4web/Swiper/commit/1107d89d3fc3d63f311af95489f7b78c93c76e0b))
+* **hash-navigation:** keep watchState on slides without data-hash ([4c3ed81](https://github.com/nolimits4web/Swiper/commit/4c3ed818e2977d1d7e7e36272393773c672ffe98))
+* **keyboard:** leave the arrow keys to focused selects and shadow DOM fields ([#8318](https://github.com/nolimits4web/Swiper/issues/8318)) ([633f783](https://github.com/nolimits4web/Swiper/commit/633f78366c01d2dc4d991b851ab7b914b2e175a0)), closes [#7322](https://github.com/nolimits4web/Swiper/issues/7322)
+* **manipulation:** insert HTML strings passed to addSlide() as slides ([#8313](https://github.com/nolimits4web/Swiper/issues/8313)) ([f11c894](https://github.com/nolimits4web/Swiper/commit/f11c8942bb4c2b07a9644230d5f6a851f9395e8c)), closes [#7388](https://github.com/nolimits4web/Swiper/issues/7388)
+* **manipulation:** keep the active slide when removeSlide() gets several indexes ([#8329](https://github.com/nolimits4web/Swiper/issues/8329)) ([a17973d](https://github.com/nolimits4web/Swiper/commit/a17973d2ec9a85e70c237d14fade319c24dfbf02))
+* **mousewheel:** go on at the other end in rewind mode ([#8320](https://github.com/nolimits4web/Swiper/issues/8320)) ([3ba16da](https://github.com/nolimits4web/Swiper/commit/3ba16da29ee8763fb2c3af87f713d829beaf225b)), closes [#6167](https://github.com/nolimits4web/Swiper/issues/6167)
+* **pagination:** keep dynamic bullets stable when the active bullet is wider ([#8305](https://github.com/nolimits4web/Swiper/issues/8305)) ([4e63da2](https://github.com/nolimits4web/Swiper/commit/4e63da22707c25c2cb4dff5810f74115be877d72)), closes [#7591](https://github.com/nolimits4web/Swiper/issues/7591)
+* **pagination:** support special characters and leading digits in class names ([#8310](https://github.com/nolimits4web/Swiper/issues/8310)) ([1b65e15](https://github.com/nolimits4web/Swiper/commit/1b65e15fd1e19bda1abb5ac83bca0d55a9e8384f)), closes [#7812](https://github.com/nolimits4web/Swiper/issues/7812)
+* **thumbs:** activate native button thumbnails with Enter and Space ([#8319](https://github.com/nolimits4web/Swiper/issues/8319)) ([fe4106d](https://github.com/nolimits4web/Swiper/commit/fe4106d450010d52d990893ce12b8249ae70f44d)), closes [#4324](https://github.com/nolimits4web/Swiper/issues/4324)
+* **vue:** accept SwiperOptions values for nullable, selector and controller props ([#8327](https://github.com/nolimits4web/Swiper/issues/8327)) ([4979e24](https://github.com/nolimits4web/Swiper/commit/4979e244ea45970a0997f0c8e16ef56822d04aa1)), closes [#8026](https://github.com/nolimits4web/Swiper/issues/8026)
+
+
+### Features
+
+* **a11y:** add paginationSingleTabStop for one tab stop in the bullets ([#8290](https://github.com/nolimits4web/Swiper/issues/8290)) ([53f8eba](https://github.com/nolimits4web/Swiper/commit/53f8eba0e8439289767da57dd4487c693a2273fc)), closes [#7641](https://github.com/nolimits4web/Swiper/issues/7641)
+
 # [14.5.0](https://github.com/nolimits4web/Swiper/compare/v14.4.0...v14.5.0) (2026-11-27)
 
 
