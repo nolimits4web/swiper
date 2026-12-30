@@ -79,8 +79,12 @@ export default function updateSlides(this: Swiper): void {
   }
 
   const gridEnabled = params.grid && params.grid.rows! > 1 && swiper.grid;
+  // Hidden slides take no place in the grid, as they take no place in a single row.
+  const gridSlides = gridEnabled
+    ? slides.filter((slide) => elementStyle(slide, 'display') !== 'none')
+    : slides;
   if (gridEnabled) {
-    swiper.grid.initSlides(slides);
+    swiper.grid.initSlides(gridSlides);
   } else if (swiper.grid) {
     swiper.grid.unsetSlides();
   }
@@ -100,10 +104,10 @@ export default function updateSlides(this: Swiper): void {
     slideSize = 0;
     const slide = slides[i];
     if (slide) {
-      if (gridEnabled) {
-        swiper.grid.updateSlide(i, slide, slides);
-      }
       if (elementStyle(slide, 'display') === 'none') continue;
+      if (gridEnabled) {
+        swiper.grid.updateSlide(index, slide, gridSlides);
+      }
     }
 
     if (isVirtual && params.slidesPerView === 'auto') {
