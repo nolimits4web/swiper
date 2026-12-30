@@ -454,13 +454,31 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
     });
   }
 
-  const initNavEl = (el: HTMLElement, _wrapperId: string, message: string): void => {
+  const initNavEl = (el: HTMLElement, message: string): void => {
     makeElFocusable(el);
     if (el.tagName !== 'BUTTON') {
       addElRole(el, 'button');
       el.addEventListener('keydown', onEnterOrSpaceKey);
     }
     addElLabel(el, message);
+  };
+
+  // The navigation and the pagination can be enabled after init, e.g. by a breakpoint, so both
+  // functions can run many times. Adding the same listener again does nothing.
+  const initNavigation = (): void => {
+    const params = getParams();
+    const { nextEl, prevEl } = swiper.navigation;
+    makeElementsArray(nextEl).forEach((el: HTMLElement) => initNavEl(el, params.nextSlideMessage));
+    makeElementsArray(prevEl).forEach((el: HTMLElement) => initNavEl(el, params.prevSlideMessage));
+  };
+  const initPagination = (): void => {
+    if (!hasClickablePagination()) return;
+    makeElementsArray(swiper.pagination.el).forEach((el: HTMLElement) => {
+      el.addEventListener('keydown', onEnterOrSpaceKey);
+      if (getParams().paginationSingleTabStop) {
+        el.addEventListener('keydown', onPaginationArrowKey);
+      }
+    });
   };
 
   const handlePointerDown = (e: PointerEvent): void => {
@@ -628,34 +646,6 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
     // Slide
     initSlides();
 
-    // Navigation
-    const nav = swiper.navigation
-      ? swiper.navigation
-      : ({ nextEl: undefined, prevEl: undefined } as {
-          nextEl?: HTMLElement;
-          prevEl?: HTMLElement;
-        });
-    const nextEls = makeElementsArray(nav.nextEl);
-    const prevEls = makeElementsArray(nav.prevEl);
-
-    if (nextEls) {
-      nextEls.forEach((el: HTMLElement) => initNavEl(el, wrapperId, params.nextSlideMessage));
-    }
-    if (prevEls) {
-      prevEls.forEach((el: HTMLElement) => initNavEl(el, wrapperId, params.prevSlideMessage));
-    }
-
-    // Pagination
-    if (hasClickablePagination()) {
-      const paginationEl = makeElementsArray(swiper.pagination.el);
-      paginationEl.forEach((el: HTMLElement) => {
-        el.addEventListener('keydown', onEnterOrSpaceKey);
-        if (params.paginationSingleTabStop) {
-          el.addEventListener('keydown', onPaginationArrowKey);
-        }
-      });
-    }
-
     // Tab focus
     document.addEventListener('visibilitychange', onVisibilityChange);
     swiper.el.addEventListener('focus', handleFocus as EventListener, true);
@@ -718,8 +708,14 @@ const A11y: SwiperModule = ({ swiper, extendParams, on }) => {
     if (!getParams().enabled) return;
     updateNavigation();
   });
+  on('_navigationInit', () => {
+    if (!getParams().enabled) return;
+    initNavigation();
+    updateNavigation();
+  });
   on('paginationUpdate', () => {
     if (!getParams().enabled) return;
+    initPagination();
     updatePagination();
   });
   on('destroy', () => {

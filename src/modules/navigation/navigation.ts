@@ -287,6 +287,7 @@ const Navigation: SwiperModule = ({ swiper, extendParams, on, emit }) => {
 
     nextEls.forEach((el) => initButton(el, 'next'));
     prevEls.forEach((el) => initButton(el, 'prev'));
+    emit('_navigationInit');
   }
   function destroy(): void {
     const params = getParams();

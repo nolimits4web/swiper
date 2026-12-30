@@ -224,6 +224,11 @@ export interface SwiperEvents {
   _swiper?: (swiper: Swiper) => void;
 
   /**
+   * !INTERNAL: Event will be fired after the navigation buttons have been initialized, also when it happens after Swiper init
+   */
+  _navigationInit?: (swiper: Swiper) => void;
+
+  /**
    * !INTERNAL: Event will be fired on free mode touch end (release) and there will no be momentum
    */
   _freeModeNoMomentumRelease?: (swiper: Swiper) => void;
