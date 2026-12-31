@@ -121,10 +121,28 @@ export function findElementsInElements(elements: Element[] = [], selector = ''):
   return elements.flatMap((el) => [...el.querySelectorAll(selector)]);
 }
 
+function isSlotElement(el: Element): el is HTMLSlotElement {
+  const view = el.ownerDocument?.defaultView as (Window & typeof globalThis) | null;
+  const Ctor =
+    view?.HTMLSlotElement ?? (typeof HTMLSlotElement !== 'undefined' ? HTMLSlotElement : undefined);
+  return !!Ctor && el instanceof Ctor;
+}
+
+function getSlotElements(slot: HTMLSlotElement): Element[] {
+  const assigned = slot.assignedElements({ flatten: true });
+  return assigned.length ? assigned : [...slot.children];
+}
+
 export function elementChildren(element: Element, selector = ''): Element[] {
-  const children: Element[] = [...element.children];
-  if (element instanceof HTMLSlotElement) {
-    children.push(...(element.assignedElements() as Element[]));
+  const rawChildren = isSlotElement(element) ? getSlotElements(element) : [...element.children];
+  const children: Element[] = [];
+  for (let i = 0; i < rawChildren.length; i += 1) {
+    const child = rawChildren[i]!;
+    if (isSlotElement(child) && !child.name) {
+      children.push(...getSlotElements(child));
+    } else {
+      children.push(child);
+    }
   }
   return selector ? children.filter((el) => el.matches(selector)) : children;
 }
@@ -146,13 +164,17 @@ function elementIsChildOfSlot(el: Element, slot: Element): boolean {
 }
 
 export function elementIsChildOf(el: Element, parent: Element): boolean {
-  let isChild = parent.contains(el);
-  if (!isChild && parent instanceof HTMLSlotElement) {
-    const children = [...parent.assignedElements()];
-    isChild = children.includes(el);
-    if (!isChild) isChild = elementIsChildOfSlot(el, parent);
+  if (parent.contains(el)) return true;
+  if (isSlotElement(parent)) {
+    return elementIsChildOfSlot(el, parent);
   }
-  return isChild;
+  for (let i = 0; i < parent.children.length; i += 1) {
+    const child = parent.children[i]!;
+    if (isSlotElement(child) && !child.name && elementIsChildOfSlot(el, child)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function showWarning(text: string): void {
