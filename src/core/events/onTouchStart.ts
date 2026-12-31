@@ -163,13 +163,13 @@ export default function onTouchStart(
   }
 
   if (
-    document.activeElement &&
-    (document.activeElement as Element).matches(data.focusableElements) &&
-    document.activeElement !== targetEl &&
+    swiper.eventsDocument.activeElement &&
+    (swiper.eventsDocument.activeElement as Element).matches(data.focusableElements) &&
+    swiper.eventsDocument.activeElement !== targetEl &&
     (pe.pointerType === 'mouse' ||
       (pe.pointerType !== 'mouse' && !targetEl.matches(data.focusableElements)))
   ) {
-    (document.activeElement as HTMLElement).blur();
+    (swiper.eventsDocument.activeElement as HTMLElement).blur();
   }
 
   const shouldPreventDefault =

@@ -40,16 +40,27 @@ interface PartAware extends HTMLElement {
 }
 
 const addStyle = (shadowRoot: ShadowRoot, styles: string): void => {
-  if (typeof CSSStyleSheet !== 'undefined' && shadowRoot.adoptedStyleSheets) {
-    const styleSheet = new CSSStyleSheet();
+  // The element can be created in one document and inserted into another one (a same-origin
+  // iframe, a popup window), which adopts the element together with its shadow root. A
+  // constructed stylesheet belongs to the document of the realm that constructed it, and
+  // assigning it to a shadow root in a different document throws NotAllowedError, so construct
+  // it from the shadow root's own realm instead of from this module's.
+  const ownerDocument = shadowRoot.ownerDocument;
+  const ownerView = ownerDocument.defaultView;
+  if (ownerView && ownerView.CSSStyleSheet && shadowRoot.adoptedStyleSheets) {
+    const styleSheet = new ownerView.CSSStyleSheet();
     styleSheet.replaceSync(styles);
     shadowRoot.adoptedStyleSheets = [styleSheet];
   } else {
-    const style = document.createElement('style');
+    const style = ownerDocument.createElement('style');
     style.textContent = styles;
     shadowRoot.appendChild(style);
   }
 };
+
+// The browser removes adopted stylesheets when the element moves to another document.
+const hasLostStyles = (shadowRoot: ShadowRoot): boolean =>
+  shadowRoot.adoptedStyleSheets?.length === 0;
 
 class SwiperContainer extends ClassToExtend {
   // `declare` keeps these type-only: emitted class fields become own instance properties, which
@@ -107,11 +118,7 @@ class SwiperContainer extends ClassToExtend {
     }
   }
 
-  render(): void {
-    if (this.rendered) return;
-
-    this.calcSlideSlots();
-
+  addStyles(): void {
     let localStyles = this.cssStyles();
     if (this.slideSlots > 0) {
       localStyles = localStyles.replace(/::slotted\(([a-z-0-9.]*)\)/g, '$1');
@@ -119,6 +126,16 @@ class SwiperContainer extends ClassToExtend {
     if (localStyles.length) {
       addStyle(this.shadowRoot!, localStyles);
     }
+  }
+
+  render(): void {
+    if (this.rendered) {
+      if (hasLostStyles(this.shadowRoot!)) this.addStyles();
+      return;
+    }
+
+    this.calcSlideSlots();
+    this.addStyles();
 
     this.cssLinks().forEach((url) => {
       const linkExists = this.shadowRoot!.querySelector(`link[href="${url}"]`);
@@ -328,6 +345,8 @@ class SwiperSlide extends ClassToExtend {
       addStyle(shadowRoot, SwiperSlideCSS);
       shadowRoot.appendChild(document.createElement('slot'));
       this.rendered = true;
+    } else if (hasLostStyles(shadowRoot)) {
+      addStyle(shadowRoot, SwiperSlideCSS);
     }
     if (lazy && !shadowRoot.querySelector('.swiper-lazy-preloader')) {
       const lazyDiv = document.createElement('div') as PartAware;

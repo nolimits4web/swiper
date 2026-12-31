@@ -121,15 +121,15 @@ export default function onTouchMove(
     }
   }
   if (
-    document.activeElement &&
-    (document.activeElement as Element).matches(data.focusableElements) &&
-    document.activeElement !== e.target &&
+    swiper.eventsDocument.activeElement &&
+    (swiper.eventsDocument.activeElement as Element).matches(data.focusableElements) &&
+    swiper.eventsDocument.activeElement !== e.target &&
     (e as PointerEvent).pointerType !== 'mouse'
   ) {
-    (document.activeElement as HTMLElement).blur();
+    (swiper.eventsDocument.activeElement as HTMLElement).blur();
   }
   if (
-    e.target === document.activeElement &&
+    e.target === swiper.eventsDocument.activeElement &&
     (e.target as Element).matches(data.focusableElements)
   ) {
     if (!hasMoved) return;

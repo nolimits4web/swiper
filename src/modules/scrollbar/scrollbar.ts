@@ -404,8 +404,8 @@ const Scrollbar: SwiperModule = ({ swiper, extendParams, on, emit }) => {
     const passiveListener = params.passiveListeners ? { passive: true, capture: false } : false;
     const eventMethod = method === 'on' ? 'addEventListener' : 'removeEventListener';
     el[eventMethod]('pointerdown', onDragStart as EventListener, activeListener);
-    document[eventMethod]('pointermove', onDragMove as EventListener, activeListener);
-    document[eventMethod]('pointerup', onDragEnd as EventListener, passiveListener);
+    swiper.eventsDocument[eventMethod]('pointermove', onDragMove as EventListener, activeListener);
+    swiper.eventsDocument[eventMethod]('pointerup', onDragEnd as EventListener, passiveListener);
   }
 
   function enableDraggable(): void {
