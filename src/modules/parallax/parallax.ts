@@ -48,6 +48,8 @@ declare module '../../core/core' {
 // the annotation read undefined; the runtime treats that as "skip".
 interface ParallaxSlide extends HTMLElement {
   progress?: number;
+  swiperSlideOffset?: number;
+  swiperSlideSize?: number;
 }
 
 const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
@@ -116,8 +118,77 @@ const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
     el.style.transform = transform;
   };
 
+  // Same visibility test as updateSlidesProgress, evaluated at an arbitrary translate.
+  const getSlideGeometry = (
+    slideEl: ParallaxSlide,
+    translate: number,
+  ): { slideAfter: number; visible: boolean } => {
+    const { params, slides, rtlTranslate: rtl, size } = swiper;
+    let offsetCenter = -translate;
+    if (rtl) offsetCenter = translate;
+
+    let slideOffset = slideEl.swiperSlideOffset ?? 0;
+    if (params.cssMode && params.centeredSlides) {
+      slideOffset -= (slides[0] as ParallaxSlide | undefined)?.swiperSlideOffset ?? 0;
+    }
+
+    const slideSize = slideEl.swiperSlideSize ?? 0;
+    const slideBefore = -(offsetCenter - slideOffset);
+    const slideAfter = slideBefore + slideSize;
+    const visible =
+      (slideBefore >= 0 && slideBefore < size - 1) ||
+      (slideAfter > 1 && slideAfter <= size) ||
+      (slideBefore <= 0 && slideAfter >= size);
+    return { slideAfter, visible };
+  };
+
+  // With slidesPerGroup, every slide that is on screen at a snap stays at rest.
+  // Between snaps, progress moves from the previous snap to the next one.
+  const getGroupedSlideProgress = (slideEl: ParallaxSlide): number => {
+    const { snapGrid, translate, rtlTranslate: rtl } = swiper;
+    if (!snapGrid.length || typeof slideEl.swiperSlideOffset === 'undefined') {
+      return slideEl.progress ?? 0;
+    }
+
+    // updateSlidesProgress and snapGrid use the unflipped translate: RTL keeps
+    // swiper.translate positive, while the snap math stays negative.
+    const current = rtl ? -translate : translate;
+    const snapTranslate = (snap: number): number => -snap;
+    const restProgress = (snap: number): number => {
+      const { slideAfter, visible } = getSlideGeometry(slideEl, snapTranslate(snap));
+      if (visible) return 0;
+      // A slide that has already passed sits behind the current view.
+      if (slideAfter <= 1) return rtl ? -1 : 1;
+      return rtl ? 1 : -1;
+    };
+
+    let index = 0;
+    while (index < snapGrid.length - 1) {
+      const start = snapTranslate(snapGrid[index]!);
+      const end = snapTranslate(snapGrid[index + 1]!);
+      const min = Math.min(start, end);
+      const max = Math.max(start, end);
+      if (current >= min - 0.5 && current <= max + 0.5) break;
+      if (current >= end - 0.5) break;
+      index += 1;
+    }
+
+    if (index >= snapGrid.length - 1) {
+      return restProgress(snapGrid[snapGrid.length - 1]!);
+    }
+
+    const start = snapTranslate(snapGrid[index]!);
+    const end = snapTranslate(snapGrid[index + 1]!);
+    const span = end - start;
+    const fraction = span === 0 ? 0 : (current - start) / span;
+    const clamped = Math.min(Math.max(fraction, 0), 1);
+    const from = restProgress(snapGrid[index]!);
+    const to = restProgress(snapGrid[index + 1]!);
+    return from + (to - from) * clamped;
+  };
+
   const setTranslate = (): void => {
-    const { el, slides, progress, snapGrid } = swiper;
+    const { el, slides, progress } = swiper;
     const elements = elementChildren(el, elementsSelector);
     if (swiper.isElement) {
       elements.push(...elementChildren(swiper.hostEl, elementsSelector));
@@ -126,11 +197,12 @@ const Parallax: SwiperModule = ({ swiper, extendParams, on }) => {
       setTransform(subEl as HTMLElement, progress);
     });
 
-    slides.forEach((slideEl, slideIndex) => {
-      let slideProgress = (slideEl as ParallaxSlide).progress ?? 0;
+    slides.forEach((slideEl) => {
+      const slide = slideEl as ParallaxSlide;
+      let slideProgress = slide.progress ?? 0;
       const slidesPerGroup = swiper.params.slidesPerGroup ?? 1;
       if (slidesPerGroup > 1 && swiper.params.slidesPerView !== 'auto') {
-        slideProgress += Math.ceil(slideIndex / 2) - progress * (snapGrid.length - 1);
+        slideProgress = getGroupedSlideProgress(slide);
       }
       slideProgress = Math.min(Math.max(slideProgress, -1), 1);
       slideEl
