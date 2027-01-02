@@ -96,14 +96,14 @@ export interface PaginationOptions {
    *   //...
    *   pagination: {
    *     //...
-   *     renderBullet: function (index, className) {
+   *     renderBullet: function (index, className, swiper) {
    *       return '<span class="' + className + '">' + (index + 1) + '</span>';
    *     },
    *   },
    * });
    * ```
    */
-  renderBullet?: (index: number, className: string) => string;
+  renderBullet?: (index: number, className: string, swiper: Swiper) => string;
 
   /**
    * This parameter allows to customize "fraction" pagination html. Only for `'fraction'` pagination type
@@ -689,7 +689,7 @@ const Pagination: SwiperModule = ({ swiper, extendParams, on, emit }) => {
       }
       for (let i = 0; i < numberOfBullets; i += 1) {
         if (params.renderBullet) {
-          paginationHTML += params.renderBullet.call(swiper, i, params.bulletClass);
+          paginationHTML += params.renderBullet.call(swiper, i, params.bulletClass, swiper);
         } else {
           // oxfmt-ignore
           paginationHTML += `<${params.bulletElement} ${swiper.isElement ? 'part="bullet"' : ''} class="${params.bulletClass}"></${params.bulletElement}>`;
