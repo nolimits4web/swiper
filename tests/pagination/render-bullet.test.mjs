@@ -23,7 +23,8 @@ function createSwiper(pagination) {
     pagination: { el: el.querySelector('.pagination'), clickable: true, ...pagination },
   });
   return { el, swiper };
-} // createSwiper
+}
+  
 test('renderBullet receives the swiper instance', () => {
   const calls = [];
   const { el, swiper } = createSwiper({
@@ -55,3 +56,4 @@ test('renderBullet still works with only index and className', () => {
   swiper.destroy();
   el.remove();
 });
+}
